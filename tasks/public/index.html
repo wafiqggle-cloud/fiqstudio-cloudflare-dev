@@ -159,6 +159,7 @@ span.pri{display:inline-flex;align-items:flex-end;gap:2px;height:12px}span.pri i
 .aiout{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--surf)}
 .aiout .sub{margin:2px 0 8px}.aiout pre{white-space:pre-wrap;word-break:break-word;font:13.5px/1.6 inherit;font-family:inherit;max-height:42vh;overflow:auto;margin:0 0 10px}
 .aiout textarea{width:100%;min-height:70px;margin:6px 0 8px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.aimd{max-height:46vh;overflow:auto;margin:0 0 10px;font-size:14px;line-height:1.6}.aimd h4{font-size:15px;margin:12px 0 4px}.aimd p{margin:0 0 8px}.aimd ul{margin:0 0 8px;padding-left:20px}.aimd hr{border:0;border-top:1px solid var(--line);margin:10px 0}.aimd code{font-size:12.5px;background:var(--bg);padding:1px 4px;border-radius:4px}
 .aiq{color:var(--acc-tx);font-weight:600}.aierr{color:#b42318;font-weight:600}
 .agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
 .agent{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surf)}.agent .nm{display:flex;gap:8px;align-items:center}
@@ -421,10 +422,15 @@ Board:()=>{S.view='Board';go()},List:()=>{S.view='List';go()},Month:()=>{S.cal='
 More:()=>{const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-label='More'><h2>More</h2>${PAGES.filter(p=>['clients','team','ai','reports','settings'].includes(p[0])).map(p=>`<a class='li' href='#${p[0]}'>${p[1]}</a>`).join('')}</div>`;m.hidden=false}};
 
 // ---------- AI Team ----------
+// Small, safe Markdown view for agent results (text is escaped first).
+const mdLite=src=>{const L=esc(src).split('\n'),o=[];let ul=0;const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+for(const l of L){const m=l.match(/^\s*(?:[-*]|\d+[.)])\s+(.*)/);if(m){if(!ul){o.push('<ul>');ul=1}o.push('<li>'+inl(m[1])+'</li>');continue}if(ul){o.push('</ul>');ul=0}
+const h=l.match(/^(#{1,4})\s+(.*)/);if(h){o.push('<h4>'+inl(h[2])+'</h4>');continue}if(/^\s*(---+|\*\*\*+)\s*$/.test(l)){o.push('<hr>');continue}o.push(l.trim()?'<p>'+inl(l)+'</p>':'')}
+if(ul)o.push('</ul>');return o.join('')};
 const aiReset=b=>isAI(b.assignee)&&b.status==='todo'?{...b,aiAttempts:0,aiError:''}:b;
 function aiBlock(t){const r=t.raw||{};if(!r.aiOutput&&!r.aiQuestion&&!r.aiError)return isAI(t[8])&&t[2]=='todo'?`<div class='aiout'><b>${esc(t[8])}</b><p class='sub'>Waiting in the AI queue. It is picked up within 15 minutes.</p></div>`:'';
 return `<div class='aiout'><b>${esc(r.updatedBy&&isAI(r.updatedBy)?r.updatedBy:t[8])}</b><p class='sub'>${r.aiAt?'Answered '+new Date(r.aiAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'}):''}${r.aiSummary?' · '+esc(r.aiSummary):''}</p>
-${r.aiError?`<p class='aierr'>${esc(r.aiError)}</p>`:''}${r.aiOutput?`<pre id='aiText'>${esc(r.aiOutput)}</pre><button type='button' class='btn sm' data-ai-copy>Copy result</button>`:''}
+${r.aiError?`<p class='aierr'>${esc(r.aiError)}</p>`:''}${r.aiOutput?`<div id='aiText' class='aimd'>${mdLite(r.aiOutput)}</div><button type='button' class='btn sm' data-ai-copy>Copy result</button>`:''}
 ${r.aiQuestion?`<p class='aiq'>Question for you: ${esc(r.aiQuestion)}</p><textarea id='aiAns' placeholder='Your answer'></textarea><button type='button' class='btn sm pri' data-ai-answer='${esc(t[6])}'>Send answer to ${esc(t[8])}</button>`:''}</div>`}
 let AIS=null,AIL=0,AIEDIT=0;
 function loadAI(){AIL=Date.now();apiJson('/api/ai/status','GET').then(r=>{AIS=r.ok?r:{error:r.error};if(location.hash=='#ai'&&$('#modal').hidden)render()})}
