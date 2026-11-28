@@ -156,6 +156,13 @@ span.pri{display:inline-flex;align-items:flex-end;gap:2px;height:12px}span.pri i
 /* Reports */
 .aiblock{background:var(--surf);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;padding:20px 24px;margin-bottom:20px}
 .aiblock p{max-width:66ch;font-size:15px;line-height:1.65;margin:10px 0}
+.aiout{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--surf)}
+.aiout .sub{margin:2px 0 8px}.aiout pre{white-space:pre-wrap;word-break:break-word;font:13.5px/1.6 inherit;font-family:inherit;max-height:42vh;overflow:auto;margin:0 0 10px}
+.aiout textarea{width:100%;min-height:70px;margin:6px 0 8px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.aiq{color:var(--acc-tx);font-weight:600}.aierr{color:#b42318;font-weight:600}
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.agent{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surf)}.agent .nm{display:flex;gap:8px;align-items:center}
+.aikey{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.aikey label{flex:1;min-width:220px}
 .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-tx);background:var(--accb);padding:2px 8px;border-radius:99px;white-space:nowrap}
 .mix{display:flex;height:10px;gap:2px;margin:8px 0 12px;border-radius:5px;overflow:hidden}.mix i{display:block}.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 
@@ -328,9 +335,12 @@ const hello=()=>{const hr=KL().h;return hr<12?'Good morning':hr<18?'Good afterno
 const clock=()=>{const k=KL();return String(k.h).padStart(2,'0')+':'+k.mi};
 const longDay=n=>D(n).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const since=iso=>{const d=Date.parse(iso||'');return isNaN(d)?1e9:(Date.now()-d)/864e5};
-const IC={dashboard:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',clients:'M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6',projects:'M3 7h18v13H3zM8 7V4h8v3',tasks:'M4 12l5 5L20 6',calendar:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',team:'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 5a3 3 0 0 1 0 6M21 20c0-2-1-4-3-4.5',reports:'M5 20V10M12 20V4M19 20v-7',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4',more:'M5 12h.01M12 12h.01M19 12h.01'};
-const PAGES=[['dashboard','Dashboard'],['clients','Clients'],['projects','Projects'],['tasks','Tasks'],['calendar','Calendar'],['team','Team'],['reports','AI Business Reports'],['settings','Settings']];
-const TEAM={Fiq:['Fiq','Owner'],Aina:['Aina','Designer'],Hafiz:['Hafiz','Developer'],'Mei Ling':['Mei Ling','Content lead']};
+const IC={dashboard:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',clients:'M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6',projects:'M3 7h18v13H3zM8 7V4h8v3',tasks:'M4 12l5 5L20 6',calendar:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',team:'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 5a3 3 0 0 1 0 6M21 20c0-2-1-4-3-4.5',reports:'M5 20V10M12 20V4M19 20v-7',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4',ai:'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z',more:'M5 12h.01M12 12h.01M19 12h.01'};
+const PAGES=[['dashboard','Dashboard'],['clients','Clients'],['projects','Projects'],['tasks','Tasks'],['calendar','Calendar'],['team','Team'],['ai','AI Team'],['reports','AI Business Reports'],['settings','Settings']];
+// AI agents (Claude) work on tasks assigned to them. Their names must match tasks/ai-team.js.
+const AIA=[['AI PM','Project Manager','Plans projects, splits work into tasks, writes reports'],['AI Copywriter','Copywriter','Website copy, captions, ads, product text'],['AI Support','Client Support','Drafts emails and WhatsApp messages to clients for you to send'],['AI QA & SEO','QA & SEO','Checks a client website and lists fixes']];
+const isAI=n=>AIA.some(a=>a[0]==n);
+const TEAM={Fiq:['Fiq','Owner']};AIA.forEach(a=>TEAM[a[0]]=[a[0],a[1]+' (AI)']);
 let CL=[];const NOC=['No client','','','','',''];const CLx=i=>CL[i]||NOC;
 const ST=['Discovery','Design','Development','Review','Launched'];
 let PR=[];
@@ -394,7 +404,7 @@ const dn=s=>s?Math.round((new Date(s)-new Date('2026-11-01'))/864e5)+1:NOW+7;
 const iso=n=>D(n).toISOString().slice(0,10);
 const goto=h=>location.hash=='#'+h?go():location.hash=h;
 function modal(title,body,ok,fn,extra=''){const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-modal='true' aria-label='${title}'><h2>${title}</h2><form>${body}<div class='acts'>${extra}<button type='button' class='btn' data-x>Cancel</button><button class='btn pri'>${ok}</button></div></form></div>`;m.hidden=false;const f=m.querySelector('form'),i=f.querySelector('input,select');i&&i.focus();f.onsubmit=e=>{e.preventDefault();fn();closeM()}}
-const taskM=i=>{const t=TK[i],K=Object.keys(TEAM);modal('Edit task',inp('n','Task title','text',1,t[0])+sel('p','Project',['No project',...PR.map(p=>p[0])],t[9]+1)+sel('s','Status',COLS.map(c=>c[1]),COLS.findIndex(c=>c[0]==t[2]))+sel('q','Priority',PRI,PRI.indexOf(t[3]))+sel('a','Assignee',K,Math.max(0,K.indexOf(t[8])))+inp('d','Due date','date',0,iso(t[4])),'Save changes',()=>{const pj=PR[+v('p')-1];put('tasks',t[6],{...t.raw,title:v('n')||t[7],projectId:pj?pj.id:'',status:COLS[+v('s')][0],priority:PRI[+v('q')],assignee:K[+v('a')],due:v('d')||iso(t[4])});toast('Task saved');go()},delBtn);armDel(()=>{del('tasks',t[6]);toast('Task deleted');go()})};
+const taskM=i=>{const t=TK[i],K=Object.keys(TEAM);modal('Edit task',aiBlock(t)+inp('n','Task title','text',1,t[0])+sel('p','Project',['No project',...PR.map(p=>p[0])],t[9]+1)+sel('s','Status',COLS.map(c=>c[1]),COLS.findIndex(c=>c[0]==t[2]))+sel('q','Priority',PRI,PRI.indexOf(t[3]))+sel('a','Assignee',K,Math.max(0,K.indexOf(t[8])))+inp('d','Due date','date',0,iso(t[4])),'Save changes',()=>{const pj=PR[+v('p')-1];put('tasks',t[6],aiReset({...t.raw,title:v('n')||t[7],projectId:pj?pj.id:'',status:COLS[+v('s')][0],priority:PRI[+v('q')],assignee:K[+v('a')],due:v('d')||iso(t[4])}));toast('Task saved');go()},delBtn);armDel(()=>{del('tasks',t[6]);toast('Task deleted');go()})};
 const clientM=i=>{const c=CL[i],r=c.raw;modal('Edit client',inp('n','Client name','text',1,esc(r.name||''))+inp('i','Industry','text',0,esc(r.industry||''))+inp('c','Contact person','text',0,esc(r.contact||''))+inp('e','Email','email',0,esc(r.email||''))+inp('p','Phone','tel',0,esc(r.phone||''))+inp('w','Website','text',0,esc(r.website||'')),'Save changes',()=>{put('clients',c.id,{...r,name:v('n'),industry:v('i'),contact:v('c'),email:v('e'),phone:v('p'),website:v('w')});toast('Client saved');go()},delBtn);armDel(()=>{del('clients',c.id);toast('Client deleted');go()})};
 const projM=i=>{const p=PR[i],r=p.raw;modal('Edit project',inp('n','Project name','text',1,p[0])+sel('c','Client',['No client',...CL.map(c=>c[0])],p[1]+1)+sel('s','Stage',ST,p[2])+inp('g','Progress (%)','number',0,p[3])+inp('d','Deadline','date',0,iso(p[4])),'Save changes',()=>{const cl=CL[+v('c')-1];put('projects',p.id,{...r,name:v('n'),clientId:cl?cl.id:'',stage:+v('s'),progress:Math.min(100,Math.max(0,parseInt(v('g'))||0)),due:v('d')||iso(p[4])});toast('Project saved');go()},delBtn);armDel(()=>{del('projects',p.id);toast('Project deleted');go()})};
 const A={
@@ -408,7 +418,27 @@ const A={
 'Copy summary':()=>{const t=[...document.querySelectorAll('.aiblock p')].map(p=>p.innerText).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Summary copied'),()=>toast('Copy is blocked here. Select the text instead'))},
 'Send to my email':()=>{location.href='mailto:?subject='+encodeURIComponent('FIQSTUDIO '+S.rep+' report')+'&body='+encodeURIComponent([...document.querySelectorAll('.aiblock p')].map(p=>p.innerText).join('\n\n'))},
 Board:()=>{S.view='Board';go()},List:()=>{S.view='List';go()},Month:()=>{S.cal='Month';S.off=0;go()},Week:()=>{S.cal='Week';S.off=0;go()},Today:()=>{S.off=0;go()},'‹':()=>{S.off--;go()},'›':()=>{S.off++;go()},
-More:()=>{const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-label='More'><h2>More</h2>${PAGES.filter(p=>['clients','team','reports','settings'].includes(p[0])).map(p=>`<a class='li' href='#${p[0]}'>${p[1]}</a>`).join('')}</div>`;m.hidden=false}};
+More:()=>{const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-label='More'><h2>More</h2>${PAGES.filter(p=>['clients','team','ai','reports','settings'].includes(p[0])).map(p=>`<a class='li' href='#${p[0]}'>${p[1]}</a>`).join('')}</div>`;m.hidden=false}};
+
+// ---------- AI Team ----------
+const aiReset=b=>isAI(b.assignee)&&b.status==='todo'?{...b,aiAttempts:0,aiError:''}:b;
+function aiBlock(t){const r=t.raw||{};if(!r.aiOutput&&!r.aiQuestion&&!r.aiError)return isAI(t[8])&&t[2]=='todo'?`<div class='aiout'><b>${esc(t[8])}</b><p class='sub'>Waiting in the AI queue. It is picked up within 15 minutes.</p></div>`:'';
+return `<div class='aiout'><b>${esc(r.updatedBy&&isAI(r.updatedBy)?r.updatedBy:t[8])}</b><p class='sub'>${r.aiAt?'Answered '+new Date(r.aiAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'}):''}${r.aiSummary?' · '+esc(r.aiSummary):''}</p>
+${r.aiError?`<p class='aierr'>${esc(r.aiError)}</p>`:''}${r.aiOutput?`<pre id='aiText'>${esc(r.aiOutput)}</pre><button type='button' class='btn sm' data-ai-copy>Copy result</button>`:''}
+${r.aiQuestion?`<p class='aiq'>Question for you: ${esc(r.aiQuestion)}</p><textarea id='aiAns' placeholder='Your answer'></textarea><button type='button' class='btn sm pri' data-ai-answer='${esc(t[6])}'>Send answer to ${esc(t[8])}</button>`:''}</div>`}
+let AIS=null,AIL=0,AIEDIT=0;
+function loadAI(){AIL=Date.now();apiJson('/api/ai/status','GET').then(r=>{AIS=r.ok?r:{error:r.error};if(location.hash=='#ai'&&$('#modal').hidden)render()})}
+const AIACT={
+'Save key':async()=>{const k=($('#aiKey')||{}).value||'';if(!k.trim())return toast('Paste your Anthropic API key first');const r=await apiJson('/api/ai/config','POST',{apiKey:k.trim()});if(r.ok){AIEDIT=0;toast('Key saved. The AI team is on');loadAI()}else toast(r.error)},
+'Replace key':()=>{AIEDIT=1;go()},
+'Remove key':async()=>{if(!confirm('Remove the API key and stop the AI team?'))return;const r=await apiJson('/api/ai/config','POST',{removeKey:true});r.ok?(toast('Key removed'),loadAI()):toast(r.error)},
+'Pause team':async()=>{const r=await apiJson('/api/ai/config','POST',{enabled:false});r.ok?(toast('AI team paused'),loadAI()):toast(r.error)},
+'Start team':async()=>{const r=await apiJson('/api/ai/config','POST',{enabled:true});r.ok?(toast('AI team is on'),loadAI()):toast(r.error)},
+'Run now':async()=>{const r=await apiJson('/api/ai/run','POST');if(!r.ok)return toast(r.error);toast('The AI team is working. Results show up in Review');setTimeout(()=>{loadAll();loadAI()},45000)}};
+document.addEventListener('click',e=>{
+const cp=e.target.closest('[data-ai-copy]');if(cp){const t=($('#aiText')||{}).innerText||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Result copied'),()=>toast('Copy is blocked here. Select the text instead'));return}
+const an=e.target.closest('[data-ai-answer]');if(an){const id=an.dataset.aiAnswer,b=RAW.tasks.get(id),txt=(($('#aiAns')||{}).value||'').trim();if(!b)return;if(!txt)return toast('Write your answer first');put('tasks',id,{...b,aiAnswer:txt,aiQuestion:'',aiError:'',aiAttempts:0,status:'todo'});toast('Sent. '+b.assignee+' will continue within 15 minutes');go();return}
+const ab=e.target.closest('#main button');if(ab&&location.hash=='#ai'){const f=AIACT[ab.textContent.trim()];if(f){e.stopImmediatePropagation();f()}}},true);
 const head=(t,s,a='')=>`<div class='ph'><div><h1>${t}</h1><p>${s}</p></div><div class='acts'>${a}</div></div>`;
 const B=(t,c='')=>`<button class='btn ${c}' data-act='${t}'>${t}</button>`;
 const sech=(t,r='')=>`<div class='sh'><h2>${t}</h2>${r}</div>`;
@@ -466,6 +496,22 @@ return head('Team',USERS.length+' staff account'+(USERS.length==1?'':'s')+(own?'
 return`<${edit?'button':'div'} class='tr' ${edit?`data-user='${esc(u.id)}'`:''} style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><div style='display:flex;gap:12px;align-items:center;min-width:0'><span class='mk'>${ini(nm)}</span><div style='min-width:0'><div class='nm'>${nm}</div><div class='sub'>${u.id==='owner'?'Signs in through FiqStudio Hub':'@'+esc(u.id)} · ${rl(u.role)}</div></div></div><span class='hm'>${rl(u.role)}</span><span class='hm sub'>${o} open</span><span class='${u.active?'st ok':'st mu'}'><i></i>${u.active?'Active':'Off'}</span></${edit?'button':'div'}>`}).join('')}</div>
 ${own?'':`<p class='sub' style='margin-top:14px'>Only the owner can add or change staff accounts.</p>`}`},
 
+ai:()=>{if(!AIS||Date.now()-AIL>20000)loadAI();const own=!!ME&&ME.role==='owner',mgr=own||(!!ME&&ME.role==='manager'),s=AIS||{};
+const open=n=>TK.filter(t=>t[8]==n&&t[2]!='done'),inRev=n=>TK.filter(t=>t[8]==n&&(t[2]=='rev'||t[2]=='hold')).length;
+const cost=s.month?((s.month.tokensIn*4+s.month.tokensOut*20)/1e6):0;
+const status=!AIS?`<p class='sub'>Loading…</p>`:s.error?`<p class='aierr'>${esc(s.error)}</p>`:
+`<div class='set'><div><div class='nm'>${s.configured?(s.enabled?'<span class=\"st ok\"><i></i>Working</span>':'<span class=\"st mu\"><i></i>Paused</span>'):'<span class=\"st warn\"><i></i>Not connected</span>'} Claude ${s.model=='claude-opus-5-5'?'Opus 5.5':esc(s.model||'')}</div>
+<div class='sub'>${s.configured?'Anthropic key ending '+esc(s.last4)+' · ':''}Checks for new tasks every 15 minutes${s.lastRun?' · last check '+new Date(s.lastRun.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'}):''}</div>
+<div class='sub'>This month: ${s.month?s.month.runs:0} task${s.month&&s.month.runs==1?'':'s'} done · about US$${cost.toFixed(2)} (RM${(cost*4.45).toFixed(2)}) in Claude usage</div></div></div>
+${own?(!s.configured||AIEDIT?`<div class='set aikey'><label>Anthropic API key<input id='aiKey' type='password' autocomplete='off' placeholder='sk-ant-…'></label>${B('Save key','pri')}</div>
+<p class='sub'>Create a key at console.anthropic.com → API Keys, then paste it here. It is stored encrypted and never shown again. Usage is billed by Anthropic.</p>`
+:`<div class='acts' style='margin-top:10px'>${B(s.enabled?'Pause team':'Start team')}${B('Replace key')}${B('Remove key')}</div>`):`<p class='sub'>Only the owner can connect or pause the AI team.</p>`}`;
+return head('AI Team','You build the websites. Assign the rest to these Claude agents: each result comes back to Review for you to check.',mgr&&s.configured&&s.enabled?B('Run now','pri'):'')+
+`<div class='aiblock'>${status}</div>
+<div class='agents'>${AIA.map(a=>`<div class='agent'><div class='nm'>${av(a[0])}<b>${esc(a[0])}</b><span class='tag'>AI</span></div><p class='sub' style='margin:8px 0'>${esc(a[1])}. ${esc(a[2])}.</p><div class='sub'>${open(a[0]).length} open · ${inRev(a[0])} waiting for you</div></div>`).join('')}</div>
+<div class='sec'>${sech('How to use',`<span class='sub'>3 steps</span>`)}<ol class='sub' style='line-height:1.8;padding-left:18px;margin:0'><li>Create a task and set <b>Assignee</b> to an AI agent. Put the details in the title, for example “Tulis teks About Us untuk Kedai Kek Ana”.</li><li>Within 15 minutes the agent writes the result into the task and moves it to <b>Review</b> (or <b>On Hold</b> with a question for you).</li><li>Open the task, copy the result, and mark it done. Nothing is sent to clients automatically.</li></ol></div>
+<div class='sec'>${sech('Recent work',`<span class='sub'>Last 30</span>`)}${(s.runs||[]).map(r=>`<div class='li'><div><div class='nm'>${esc(r.title)}</div><div class='sub'>${esc(r.agent)} · ${esc(r.detail)}</div></div><span class='${r.result=='done'?'st ok':r.result=='error'?'st warn':'st mu'}'><i></i>${r.result=='done'?'Done':r.result=='error'?'Error':'Question'}</span></div>`).join('')||`<p class='sub'>No work yet.</p>`}</div>`},
+
 reports:()=>{const d=S.rep=='Daily',rk=active.filter(risk),mix=COLS.map(c=>[c[1],TK.filter(t=>t[2]==c[0]).length,c[2]]);
 return head('AI Business Reports','Summaries are written automatically from your projects and tasks.',seg(['Daily','Weekly'],S.rep,'rep'))+
 `<div class='aiblock'><div class='sh'><h2>${d?'Today, '+fd(NOW):'Week of '+fd(NOW-D(NOW).getUTCDay())}</h2><span class='tag'>Auto summary</span></div>
@@ -483,7 +529,7 @@ return head('Settings','Workspace preferences')+g('Your account','How you sign i
 function go(){closeM();render()}
 function render(){NOW=klDay();recalc();if(!(S.c>=0&&S.c<CL.length))S.c=0;if(!(S.p>=0&&S.p<PR.length))S.p=0;const k=location.hash.slice(1)||'dashboard',key=V[k]?k:'dashboard';$('#main').innerHTML=V[key]();if(key!==LASTKEY){LASTKEY=key;const mm=$('#main');mm.classList.remove('enter');void mm.offsetWidth;mm.classList.add('enter');scrollTo(0,0)}
 $('#nav').innerHTML=PAGES.map(([id,l])=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg><span class='n'>${l}</span></a>`).join('');
-$('#tabs').innerHTML=['dashboard','projects','tasks','calendar'].map(id=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg>${PAGES.find(p=>p[0]==id)[1]}</a>`).join('')+`<button class='${['clients','team','reports','settings'].includes(key)?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC.more}'/></svg>More</button>`;
+$('#tabs').innerHTML=['dashboard','projects','tasks','calendar'].map(id=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg>${PAGES.find(p=>p[0]==id)[1]}</a>`).join('')+`<button class='${['clients','team','ai','reports','settings'].includes(key)?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC.more}'/></svg>More</button>`;
 document.title=PAGES.find(p=>p[0]==key)[1]+' | FIQSTUDIO'}
 document.addEventListener('click',e=>{const m=$('#modal'),T=e.target;if(T==m||T.dataset.x!=null)return closeM();if(m.contains(T)){if(T.closest('a'))closeM();return}
 const k=T.closest('[data-col]');if(k){S.col=k.dataset.col;return go()}
@@ -510,7 +556,7 @@ catch(e){if(e.message==='auth'){showLogin();return}SYNC='Could not reach the ser
 if($('#modal').hidden)render();else PEND=1}
 async function apiJson(url,method,body){try{const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));return r.ok?{ok:true,...d}:{ok:false,error:d.error||'Request failed ('+r.status+')'}}catch(e){return{ok:false,error:'No connection. Try again'}}}
 async function loadUsers(){const r=await apiJson('/api/users','GET');if(r.ok)USERS=r.data||[];
-Object.keys(TEAM).forEach(k=>delete TEAM[k]);TEAM.Fiq=['Fiq','Owner'];USERS.filter(u=>u.active).forEach(u=>{TEAM[u.name]=[u.name,(ROLE_NAMES.find(x=>x[0]==u.role)||['',''])[1]]})}
+Object.keys(TEAM).forEach(k=>delete TEAM[k]);TEAM.Fiq=['Fiq','Owner'];AIA.forEach(a=>TEAM[a[0]]=[a[0],a[1]+' (AI)']);USERS.filter(u=>u.active).forEach(u=>{TEAM[u.name]=[u.name,(ROLE_NAMES.find(x=>x[0]==u.role)||['',''])[1]]})}
 function paintMe(){if(!ME)return;$('#meName').textContent=ME.name;$('#meRole').textContent=ME.role==='owner'?'Owner · via FiqStudio Hub':ME.roleLabel+' · @'+ME.id;$('#meAv').textContent=ME.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();document.body.dataset.role=ME.role}
 async function signOut(){await apiJson('/auth/logout','POST');location.replace('/')}
 function showLogin(){if($('#login'))return;const expired=/[?&]login=expired/.test(location.search);history.replaceState(null,'',location.pathname);

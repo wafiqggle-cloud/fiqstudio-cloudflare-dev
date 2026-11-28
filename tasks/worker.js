@@ -19,7 +19,11 @@
  *   pm_used_passes (nonce, expires_at)               prevents reuse of owner passes
  *
  * Secret (Cloudflare dashboard): TASK_HANDOFF_SECRET, the same value as in the Hub Worker.
+ *
+ * AI Team (ai-team.js): Claude agents work on tasks assigned to them, every 15 minutes (cron)
+ * and on "Run now". The owner enters the Anthropic API key on the AI Team page.
  */
+import { aiRoutes, processAiQueue } from "./ai-team.js";
 
 const COLLECTIONS = new Set(["clients", "projects", "tasks"]);
 const ROLES = ["manager", "staff", "viewer"];
@@ -279,7 +283,12 @@ async function docs(request, env, url, path, user) {
 }
 
 export default {
-  async fetch(request, env) {
+  async scheduled(event, env, ctx) {
+    if (!env.DB) return;
+    await ensureTables(env);
+    ctx.waitUntil(processAiQueue(env).catch(() => {}));
+  },
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const isApi = path.startsWith("/api/"), isAuth = path.startsWith("/auth/");
@@ -294,6 +303,7 @@ export default {
       if (path === "/api/me" && request.method === "GET") return json({ user: { ...user, roleLabel: ROLE_LABEL[user.role] } });
       if (path === "/api/users" || path.startsWith("/api/users/") || path === "/api/me/password") return await users(request, env, url, path, user);
       if (path.startsWith("/api/docs/")) return await docs(request, env, url, path, user);
+      if (path.startsWith("/api/ai/")) return await aiRoutes(request, env, path, user, ctx, json, readBody);
       return json({ error: "Not found" }, 404);
     } catch {
       return json({ error: "Server error. Try again in a moment" }, 500);
