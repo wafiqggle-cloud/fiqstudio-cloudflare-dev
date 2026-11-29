@@ -2236,6 +2236,7 @@
         saveGdriveTrackCache();
         renderMusicPlayer();
         renderSettingsMusic();
+        if (activeView === 'hub') renderHub();
         showToast(`Synced ${driveTracks.length} track${driveTracks.length > 1 ? 's' : ''} from Google Drive`);
 
         // Immediately load album cover & tags for the first track so Hub Vinyl Player shows real artwork right away
@@ -2848,7 +2849,8 @@
       (s.hubCardOrder || ['music', 'websites', 'playlist']).forEach((key, idx) => {
         const el = cardMap[key];
         if (!el) return;
-        const visible = s.hubCards ? s.hubCards[key] !== false : true;
+        // An empty playlist only takes space: show it once there are songs.
+        const visible = (s.hubCards ? s.hubCards[key] !== false : true) && !(key === 'playlist' && flacQueue.length === 0);
         el.classList.toggle('hidden', !visible);
         el.classList.remove('lg:col-span-2');
         if (visible) visibleCount++;
@@ -6183,7 +6185,7 @@
   </script>
   <script src="hub-tasks.js?v=3"></script>
   <script src="hub-prayer.js?v=2"></script>
-  <script src="hub-spm.js?v=1"></script>
+  <script src="hub-spm.js?v=2"></script>
   <script src="hub-f1.js?v=4"></script>
   <script src="motion.js?v=1"></script>
 </body>
