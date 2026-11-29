@@ -552,6 +552,52 @@ async function openf1(q, ttl, timeoutMs = 9000) {
   } catch { return []; }
 }
 
+async function f1OverviewFromOpenF1() {
+  const year = new Date().getUTCFullYear();
+  const [meetings, sessions] = await Promise.all([openf1(`meetings?year=${year}`, 3600, 15000), openf1(`sessions?year=${year}`, 600, 15000)]);
+  if (!sessions.length) throw new Error("no sessions");
+  const now = Date.now();
+  const byMeeting = new Map();
+  for (const s of sessions) { if (!s.is_cancelled) { if (!byMeeting.has(s.meeting_key)) byMeeting.set(s.meeting_key, []); byMeeting.get(s.meeting_key).push(s); } }
+  const raceOf = m => (byMeeting.get(m.meeting_key) || []).find(s => s.session_name === "Race");
+  // Grands Prix only: skip testing and any weekend whose race was cancelled
+  const gp = meetings.filter(m => !/testing/i.test(m.meeting_name || "") && raceOf(m)).sort((a, b) => String(a.date_start).localeCompare(String(b.date_start)));
+  const nextIdx = gp.findIndex(m => { const r = raceOf(m); return r && Date.parse(r.date_start) > now - 3 * 3600e3; });
+  const next = nextIdx >= 0 ? gp[nextIdx] : null;
+  const pastRaces = sessions.filter(s => s.session_name === "Race" && Date.parse(s.date_end) < now).sort((a, b) => a.date_start.localeCompare(b.date_start));
+  const lastRace = pastRaces[pastRaces.length - 1];
+  let drivers = [], teams = [], last = null;
+  if (lastRace) {
+    const key = lastRace.session_key;
+    const [cd, ct, res, dr] = await Promise.all([
+      openf1(`championship_drivers?session_key=${key}`, 3600), openf1(`championship_teams?session_key=${key}`, 3600),
+      openf1(`session_result?session_key=${key}`, 3600), openf1(`drivers?session_key=${key}`, 3600)
+    ]);
+    const dm = new Map(dr.map(d => [d.driver_number, d]));
+    drivers = cd.sort((a, b) => a.position_current - b.position_current).slice(0, 10).map(x => {
+      const d = dm.get(x.driver_number) || {};
+      return { pos: x.position_current, code: d.name_acronym || String(x.driver_number), name: d.full_name || "", team: d.team_name || "", points: x.points_current, wins: 0 };
+    });
+    teams = ct.sort((a, b) => a.position_current - b.position_current).slice(0, 10).map(x => ({ pos: x.position_current, name: x.team_name, points: x.points_current }));
+    const lm = gp.find(m => m.meeting_key === lastRace.meeting_key);
+    last = {
+      round: gp.indexOf(lm) + 1, name: lm ? lm.meeting_name : lastRace.country_name,
+      top: res.filter(r => r.position).sort((a, b) => a.position - b.position).slice(0, 10).map(r => {
+        const d = dm.get(r.driver_number) || {};
+        return { pos: r.position, code: d.name_acronym || "", name: d.full_name || "", team: d.team_name || "", status: r.dnf ? "DNF" : "", time: "" };
+      })
+    };
+  }
+  return {
+    season: String(year), rounds: gp.length, source: "openf1",
+    next: next ? {
+      round: nextIdx + 1, name: next.meeting_name, circuit: next.circuit_short_name || next.location || "", country: next.country_name || "",
+      sessions: (byMeeting.get(next.meeting_key) || []).map(s => ({ name: s.session_name, start: new Date(s.date_start).toISOString() })).sort((a, b) => a.start.localeCompare(b.start))
+    } : null,
+    last, drivers, teams
+  };
+}
+
 async function f1Route(path, method, url) {
   if (method !== "GET") return null;
 
@@ -593,7 +639,11 @@ async function f1Route(path, method, url) {
         drivers: ds.slice(0, 10).map(x => ({ pos: +x.position, code: x.Driver?.code || "", name: `${x.Driver?.givenName || ""} ${x.Driver?.familyName || ""}`.trim(), team: x.Constructors?.[0]?.name || "", points: +x.points, wins: +x.wins })),
         teams: cs.slice(0, 10).map(x => ({ pos: +x.position, name: x.Constructor?.name || "", points: +x.points }))
       }, 200, { "cache-control": "private, max-age=120" });
-    } catch { return json({ error: "F1 data is not available right now" }, 502); }
+    } catch {
+      // Jolpica can refuse requests from Cloudflare Workers, so build the same answer from OpenF1.
+      try { return json(await f1OverviewFromOpenF1(), 200, { "cache-control": "private, max-age=120" }); }
+      catch { return json({ error: "F1 data is not available right now" }, 502); }
+    }
   }
 
   if (path === "/api/f1/live") {
