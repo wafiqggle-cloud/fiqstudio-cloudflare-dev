@@ -25,5 +25,7 @@
       "bucket_name": "fiqstudio-files"
     }
   ],
+  // AI Team: Claude agents pick up tasks assigned to them every 15 minutes (ai-team.js).
+  "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }
 }
