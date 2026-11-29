@@ -341,7 +341,7 @@ const clock=()=>{const k=KL();return String(k.h).padStart(2,'0')+':'+k.mi};
 const longDay=n=>D(n).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const since=iso=>{const d=Date.parse(iso||'');return isNaN(d)?1e9:(Date.now()-d)/864e5};
 const IC={dashboard:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',clients:'M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6',projects:'M3 7h18v13H3zM8 7V4h8v3',tasks:'M4 12l5 5L20 6',calendar:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',team:'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 5a3 3 0 0 1 0 6M21 20c0-2-1-4-3-4.5',reports:'M5 20V10M12 20V4M19 20v-7',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4',ai:'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z',more:'M5 12h.01M12 12h.01M19 12h.01'};
-const PAGES=[['dashboard','Dashboard'],['clients','Clients'],['projects','Projects'],['tasks','Tasks'],['calendar','Calendar'],['team','Team'],['ai','AI Team'],['reports','AI Business Reports'],['settings','Settings']];
+const PAGES=[['dashboard','Dashboard'],['clients','Clients'],['projects','Projects'],['tasks','Tasks'],['calendar','Calendar'],['team','Team'],['ai','AI settings'],['reports','AI Business Reports'],['settings','Settings']];
 // AI agents (Claude) work on tasks assigned to them. Their names must match tasks/ai-team.js.
 const AIA=[['Amir','Project Manager','Plans projects, splits work into tasks, writes reports','#FFE3D3,#F7A57E,#D96A3D,#A8461F'],['Lisa','Copywriter','Website copy, captions, ads, product text','#FBFFD9,#E2F27A,#B5CC3A,#7F9420'],['Zara','Client Support','Drafts emails and WhatsApp messages to clients for you to send','#DFFBF1,#7FE3C3,#33B98F,#1E8264'],['Danial','QA & SEO','Checks a client website and lists fixes','#E3ECFF,#93B2FF,#5579F0,#3450B8']];
 const isAI=n=>AIA.some(a=>a[0]==n);
@@ -424,7 +424,7 @@ const A={
 'Copy summary':()=>{const t=[...document.querySelectorAll('.aiblock p')].map(p=>p.innerText).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Summary copied'),()=>toast('Copy is blocked here. Select the text instead'))},
 'Send to my email':()=>{location.href='mailto:?subject='+encodeURIComponent('FIQSTUDIO '+S.rep+' report')+'&body='+encodeURIComponent([...document.querySelectorAll('.aiblock p')].map(p=>p.innerText).join('\n\n'))},
 Board:()=>{S.view='Board';go()},List:()=>{S.view='List';go()},Month:()=>{S.cal='Month';S.off=0;go()},Week:()=>{S.cal='Week';S.off=0;go()},Today:()=>{S.off=0;go()},'‹':()=>{S.off--;go()},'›':()=>{S.off++;go()},
-More:()=>{const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-label='More'><h2>More</h2>${PAGES.filter(p=>['clients','team','ai','reports','settings'].includes(p[0])).map(p=>`<a class='li' href='#${p[0]}'>${p[1]}</a>`).join('')}</div>`;m.hidden=false}};
+More:()=>{const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-label='More'><h2>More</h2>${PAGES.filter(p=>['clients','team','reports','settings'].includes(p[0])).map(p=>`<a class='li' href='#${p[0]}'>${p[1]}</a>`).join('')}</div>`;m.hidden=false}};
 
 // ---------- AI Team ----------
 // Small, safe Markdown view for agent results (text is escaped first).
@@ -438,7 +438,7 @@ const who=r.updatedBy&&isAI(r.updatedBy)?r.updatedBy:t[8];return `<div class='ai
 ${r.aiError?`<p class='aierr'>${esc(r.aiError)}</p>`:''}${r.aiOutput?`<div id='aiText' class='aimd'>${mdLite(r.aiOutput)}</div><button type='button' class='btn sm' data-ai-copy>Copy result</button>`:''}
 ${r.aiQuestion?`<p class='aiq'>Question for you: ${esc(r.aiQuestion)}</p><textarea id='aiAns' placeholder='Your answer'></textarea><button type='button' class='btn sm pri' data-ai-answer='${esc(t[6])}'>Send answer to ${esc(t[8])}</button>`:''}</div>`}
 let AIS=null,AIL=0,AIEDIT=0;
-function loadAI(){AIL=Date.now();apiJson('/api/ai/status','GET').then(r=>{AIS=r.ok?r:{error:r.error};if(location.hash=='#ai'&&$('#modal').hidden)render()})}
+function loadAI(){AIL=Date.now();apiJson('/api/ai/status','GET').then(r=>{AIS=r.ok?r:{error:r.error};if((location.hash=='#ai'||location.hash=='#team')&&$('#modal').hidden)render()})}
 const AIACT={
 'Save key':async()=>{const k=($('#aiKey')||{}).value||'';if(!k.trim())return toast('Paste your Anthropic API key first');const r=await apiJson('/api/ai/config','POST',{apiKey:k.trim()});if(r.ok){AIEDIT=0;toast('Key saved. The AI team is on');loadAI()}else toast(r.error)},
 'Replace key':()=>{AIEDIT=1;go()},
@@ -502,9 +502,12 @@ return head('Calendar',title,`<button class='btn sm' aria-label='Previous'>‹</
 
 team:()=>{const own=!!ME&&ME.role==='owner',rl=r=>(ROLE_NAMES.find(x=>x[0]==r)||['','Owner'])[1];
 const people=[{id:'owner',name:'Fiq',role:'owner',active:true},...USERS];
-return head('Team',USERS.length+' staff account'+(USERS.length==1?'':'s')+(own?'. Tap someone to edit their access.':''),own?B('Add staff','pri'):'')+
-`<div class='tbl'><div class='tr th' style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><span>Member</span><span class='hm'>Role</span><span class='hm'>Open tasks</span><span>Status</span></div>${people.map(u=>{const nm=esc(u.name),o=TK.filter(x=>x[5]==nm&&x[2]!='done').length,edit=own&&u.id!=='owner';
-return`<${edit?'button':'div'} class='tr' ${edit?`data-user='${esc(u.id)}'`:''} style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><div style='display:flex;gap:12px;align-items:center;min-width:0'><span class='mk'>${ini(nm)}</span><div style='min-width:0'><div class='nm'>${nm}</div><div class='sub'>${u.id==='owner'?'Signs in through FiqStudio Hub':'@'+esc(u.id)} · ${rl(u.role)}</div></div></div><span class='hm'>${rl(u.role)}</span><span class='hm sub'>${o} open</span><span class='${u.active?'st ok':'st mu'}'><i></i>${u.active?'Active':'Off'}</span></${edit?'button':'div'}>`}).join('')}</div>
+if(!AIS||Date.now()-AIL>20000)loadAI();const aiSt=AIS&&!AIS.error?(AIS.configured?(AIS.enabled?['st ok','Working']:['st mu','Paused']):['st warn','Set up']):['st mu','…'];
+const aiRows=AIA.map(a=>{const o=TK.filter(x=>x[8]==a[0]&&x[2]!='done').length,w=TK.filter(x=>x[8]==a[0]&&(x[2]=='rev'||x[2]=='hold')).length;
+return`<a class='tr' href='#ai' style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><div style='display:flex;gap:12px;align-items:center;min-width:0'>${orbAv(a[0],'mid')}<div style='min-width:0'><div class='nm'>${esc(a[0])} <span class='tag'>AI</span></div><div class='sub'>${esc(a[1])}${w?' · '+w+' waiting for you':''}</div></div></div><span class='hm'>${esc(a[1])}</span><span class='hm sub'>${o} open</span><span class='${aiSt[0]}'><i></i>${aiSt[1]}</span></a>`}).join('');
+return head('Team',(1+AIA.length+USERS.length)+' members · '+AIA.length+' AI'+(USERS.length?' · '+USERS.length+' staff':'')+(own?'. Tap someone to edit.':''),(own?B('Add staff','pri'):'')+`<a class='btn' href='#ai'>AI settings</a>`)+
+`<div class='tbl'><div class='tr th' style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><span>Member</span><span class='hm'>Role</span><span class='hm'>Open tasks</span><span>Status</span></div>${people.map((u,i)=>{const nm=esc(u.name),o=TK.filter(x=>x[5]==nm&&x[2]!='done').length,edit=own&&u.id!=='owner';
+return`<${edit?'button':'div'} class='tr' ${edit?`data-user='${esc(u.id)}'`:''} style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><div style='display:flex;gap:12px;align-items:center;min-width:0'><span class='mk'>${ini(nm)}</span><div style='min-width:0'><div class='nm'>${nm}</div><div class='sub'>${u.id==='owner'?'Signs in through FiqStudio Hub':'@'+esc(u.id)} · ${rl(u.role)}</div></div></div><span class='hm'>${rl(u.role)}</span><span class='hm sub'>${o} open</span><span class='${u.active?'st ok':'st mu'}'><i></i>${u.active?'Active':'Off'}</span></${edit?'button':'div'}>`+(i===0?aiRows:'')}).join('')}</div>
 ${own?'':`<p class='sub' style='margin-top:14px'>Only the owner can add or change staff accounts.</p>`}`},
 
 ai:()=>{if(!AIS||Date.now()-AIL>20000)loadAI();const own=!!ME&&ME.role==='owner',mgr=own||(!!ME&&ME.role==='manager'),s=AIS||{};
@@ -517,7 +520,7 @@ const status=!AIS?`<p class='sub'>Loading…</p>`:s.error?`<p class='aierr'>${es
 ${own?(!s.configured||AIEDIT?`<div class='set aikey'><label>Anthropic API key<input id='aiKey' type='password' autocomplete='off' placeholder='sk-ant-…'></label>${B('Save key','pri')}</div>
 <p class='sub'>Create a key at console.anthropic.com → API Keys, then paste it here. It is stored encrypted and never shown again. Usage is billed by Anthropic.</p>`
 :`<div class='acts' style='margin-top:10px'>${B(s.enabled?'Pause team':'Start team')}${B('Replace key')}${B('Remove key')}</div>`):`<p class='sub'>Only the owner can connect or pause the AI team.</p>`}`;
-return head('AI Team','You build the websites. Assign the rest to Amir, Lisa, Zara and Danial, your Claude agents: each result comes back to Review for you to check.',mgr&&s.configured&&s.enabled?B('Run now','pri'):'')+
+return `<p style='margin-bottom:10px'><a class='sub' href='#team'>‹ Team</a></p>`+head('AI settings','You build the websites. Assign the rest to Amir, Lisa, Zara and Danial, your Claude agents: each result comes back to Review for you to check.',mgr&&s.configured&&s.enabled?B('Run now','pri'):'')+
 `<div class='aiblock'>${status}</div>
 <div class='agents'>${AIA.map(a=>`<div class='agent'><div class='nm'>${orbAv(a[0],'big')}<div><b>${esc(a[0])}</b> <span class='tag'>AI</span><div class='sub'>${esc(a[1])}</div></div></div><p class='sub' style='margin:8px 0'>${esc(a[2])}.</p><div class='sub'>${open(a[0]).length} open · ${inRev(a[0])} waiting for you</div></div>`).join('')}</div>
 <div class='sec'>${sech('How to use',`<span class='sub'>3 steps</span>`)}<ol class='sub' style='line-height:1.8;padding-left:18px;margin:0'><li>Create a task and set <b>Assignee</b> to an AI agent. Put the details in the title, for example “Tulis teks About Us untuk Kedai Kek Ana” for Lisa.</li><li>Within 15 minutes the agent writes the result into the task and moves it to <b>Review</b> (or <b>On Hold</b> with a question for you).</li><li>Open the task, copy the result, and mark it done. Nothing is sent to clients automatically.</li></ol></div>
@@ -539,7 +542,7 @@ return head('Settings','Workspace preferences')+g('Your account','How you sign i
 };
 function go(){closeM();render()}
 function render(){NOW=klDay();recalc();if(!(S.c>=0&&S.c<CL.length))S.c=0;if(!(S.p>=0&&S.p<PR.length))S.p=0;const k=location.hash.slice(1)||'dashboard',key=V[k]?k:'dashboard';$('#main').innerHTML=V[key]();if(key!==LASTKEY){LASTKEY=key;const mm=$('#main');mm.classList.remove('enter');void mm.offsetWidth;mm.classList.add('enter');scrollTo(0,0)}
-$('#nav').innerHTML=PAGES.map(([id,l])=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg><span class='n'>${l}</span></a>`).join('');
+$('#nav').innerHTML=PAGES.filter(p=>p[0]!=='ai').map(([id,l])=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg><span class='n'>${l}</span></a>`).join('');
 $('#tabs').innerHTML=['dashboard','projects','tasks','calendar'].map(id=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg>${PAGES.find(p=>p[0]==id)[1]}</a>`).join('')+`<button class='${['clients','team','ai','reports','settings'].includes(key)?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC.more}'/></svg>More</button>`;
 document.title=PAGES.find(p=>p[0]==key)[1]+' | FIQSTUDIO'}
 document.addEventListener('click',e=>{const m=$('#modal'),T=e.target;if(T==m||T.dataset.x!=null)return closeM();if(m.contains(T)){if(T.closest('a'))closeM();return}
