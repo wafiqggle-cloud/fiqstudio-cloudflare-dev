@@ -532,7 +532,146 @@ async function musicRoute(request, env, path, method, url) {
     }
     return new Response(method === "HEAD" ? null : up.body, { status: up.status, headers: out });
   }
+  return null;
+}
 
+// ---------- Formula 1: season (Jolpica), live track map (OpenF1), news (formula1.com RSS) ----------
+const JOLPICA = "https://api.jolpi.ca/ergast/f1";
+const OPENF1 = "https://api.openf1.org/v1";
+const isoOf = (d, t) => d ? new Date(`${d}T${t || "00:00:00Z"}`).toISOString() : null;
+async function openf1(q, ttl, timeoutMs = 9000) {
+  const key = new Request(`${OPENF1}/${q}`);
+  try {
+    const hit = await caches.default.match(key);
+    if (hit) { const d = await hit.json(); return Array.isArray(d) ? d : []; }
+    const res = await fetch(key.url, { headers: { accept: "application/json", "user-agent": "fiqstudio-hub" }, signal: AbortSignal.timeout(timeoutMs) });
+    const d = res.ok ? await res.json() : []; // OpenF1 answers 404 when a query has no rows
+    const out = Array.isArray(d) ? d : [];
+    if (res.ok || res.status === 404) await caches.default.put(key, new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + ttl } }));
+    return out;
+  } catch { return []; }
+}
+
+async function f1Route(path, method, url) {
+  if (method !== "GET") return null;
+
+  if (path === "/api/f1/overview") {
+    try {
+      const [sched, drivers, teams, last] = await Promise.all([
+        cachedJson(`${JOLPICA}/current.json`, 3600),
+        cachedJson(`${JOLPICA}/current/driverStandings.json`, 600),
+        cachedJson(`${JOLPICA}/current/constructorStandings.json`, 600),
+        cachedJson(`${JOLPICA}/current/last/results.json`, 600)
+      ]);
+      const races = sched?.MRData?.RaceTable?.Races || [];
+      const now = Date.now();
+      const sessionsOf = r => [
+        ["Practice 1", r.FirstPractice], ["Practice 2", r.SecondPractice], ["Practice 3", r.ThirdPractice],
+        ["Sprint Qualifying", r.SprintQualifying || r.SprintShootout], ["Sprint", r.Sprint],
+        ["Qualifying", r.Qualifying], ["Race", { date: r.date, time: r.time }]
+      ].filter(([, s]) => s && s.date).map(([name, s]) => ({ name, start: isoOf(s.date, s.time) }))
+        .sort((a, b) => a.start.localeCompare(b.start));
+      // Next race = first one whose race start is less than 3 hours ago
+      const next = races.find(r => Date.parse(isoOf(r.date, r.time)) > now - 3 * 3600e3);
+      const lastRace = last?.MRData?.RaceTable?.Races?.[0];
+      const ds = drivers?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
+      const cs = teams?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || [];
+      return json({
+        season: sched?.MRData?.RaceTable?.season || "",
+        rounds: races.length,
+        next: next ? {
+          round: +next.round, name: next.raceName, circuit: next.Circuit?.circuitName || "",
+          country: next.Circuit?.Location?.country || "", sessions: sessionsOf(next)
+        } : null,
+        last: lastRace ? {
+          round: +lastRace.round, name: lastRace.raceName,
+          top: (lastRace.Results || []).slice(0, 10).map(x => ({
+            pos: +x.position, code: x.Driver?.code || "", name: `${x.Driver?.givenName || ""} ${x.Driver?.familyName || ""}`.trim(),
+            team: x.Constructor?.name || "", status: x.status || "", time: x.Time?.time || ""
+          }))
+        } : null,
+        drivers: ds.slice(0, 10).map(x => ({ pos: +x.position, code: x.Driver?.code || "", name: `${x.Driver?.givenName || ""} ${x.Driver?.familyName || ""}`.trim(), team: x.Constructors?.[0]?.name || "", points: +x.points, wins: +x.wins })),
+        teams: cs.slice(0, 10).map(x => ({ pos: +x.position, name: x.Constructor?.name || "", points: +x.points }))
+      }, 200, { "cache-control": "private, max-age=120" });
+    } catch { return json({ error: "F1 data is not available right now" }, 502); }
+  }
+
+  if (path === "/api/f1/live") {
+    const sessions = await openf1("sessions?session_key=latest", 30);
+    const s = sessions[0];
+    if (!s) return json({ error: "No F1 session data right now" }, 502);
+    const start = Date.parse(s.date_start), end = Date.parse(s.date_end), now = Date.now();
+    const live = now >= start - 10 * 60e3 && now <= end + 30 * 60e3;
+    const key = s.session_key;
+    const [drivers, positions, control] = await Promise.all([
+      openf1(`drivers?session_key=${key}`, 3600),
+      openf1(`position?session_key=${key}${live ? `&date>${new Date(now - 10 * 60e3).toISOString()}` : ""}`, live ? 5 : 300),
+      openf1(`race_control?session_key=${key}`, live ? 10 : 300)
+    ]);
+    const pos = new Map();
+    for (const p of positions) pos.set(p.driver_number, p.position); // later rows win
+    let cars = [];
+    if (live) {
+      const since = new Date(now - 6000).toISOString();
+      const loc = await openf1(`location?session_key=${key}&date>${since}`, 3);
+      const latest = new Map();
+      for (const l of loc) latest.set(l.driver_number, l);
+      cars = [...latest.values()].map(l => ({ n: l.driver_number, x: l.x, y: l.y }));
+    }
+    return json({
+      session: { key, name: s.session_name, type: s.session_type, circuit: s.circuit_short_name, country: s.country_name, start: s.date_start, end: s.date_end, live },
+      drivers: drivers.map(d => ({ n: d.driver_number, code: d.name_acronym, name: d.full_name, team: d.team_name, colour: d.team_colour ? "#" + d.team_colour : "#888888" })),
+      order: [...pos.entries()].sort((a, b) => a[1] - b[1]).map(([n, p]) => ({ n, pos: p })),
+      cars,
+      messages: control.slice(-5).reverse().map(m => ({ at: m.date, text: String(m.message || "").slice(0, 160), flag: m.flag || "" }))
+    }, 200, { "cache-control": "no-store" });
+  }
+
+  if (path === "/api/f1/track") {
+    const key = String(url.searchParams.get("session") || "");
+    if (!/^\d{1,7}$/.test(key)) return json({ error: "Unknown session" }, 400);
+    // One driver's path through a stretch of the session draws the circuit outline.
+    const sess = await openf1(`sessions?session_key=${key}`, 86400);
+    const s = sess[0];
+    if (!s) return json({ points: [] });
+    // Fastest complete lap of the session gives one clean loop of the circuit.
+    const laps = (await openf1(`laps?session_key=${key}`, 86400, 20000))
+      .filter(l => l.lap_duration && l.date_start && !l.is_pit_out_lap)
+      .sort((a, b) => a.lap_duration - b.lap_duration);
+    for (const lap of laps.slice(0, 3)) {
+      const a = new Date(Date.parse(lap.date_start)).toISOString();
+      const b = new Date(Date.parse(lap.date_start) + lap.lap_duration * 1000 + 1500).toISOString();
+      const pts = (await openf1(`location?session_key=${key}&driver_number=${lap.driver_number}&date>${a}&date<${b}`, 86400, 20000)).filter(p => p.x || p.y);
+      if (pts.length > 80) {
+        const step = Math.max(1, Math.floor(pts.length / 400));
+        return json({ points: pts.filter((_, i) => i % step === 0).map(p => [p.x, p.y]) }, 200, { "cache-control": "private, max-age=86400" });
+      }
+    }
+    return json({ points: [] });
+  }
+
+  if (path === "/api/f1/news") {
+    try {
+      const cache = caches.default, cacheKey = new Request("https://f1-news.cache/v1");
+      let xml;
+      const hit = await cache.match(cacheKey);
+      if (hit) xml = await hit.text();
+      else {
+        const res = await fetch("https://www.formula1.com/en/latest/all.xml", { headers: { "user-agent": "fiqstudio-hub" }, signal: AbortSignal.timeout(8000) });
+        if (!res.ok) throw new Error("rss " + res.status);
+        xml = await res.text();
+        await cache.put(cacheKey, new Response(xml, { headers: { "cache-control": "public, max-age=900" } }));
+      }
+      const decode = s => String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
+      const tag = (item, t) => (item.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) || [])[1] || "";
+      const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 10).map(m => {
+        const link = decode(tag(m[1], "link"));
+        return { title: decode(tag(m[1], "title")).slice(0, 200), summary: decode(tag(m[1], "description")).slice(0, 280), link: /^https:\/\/www\.formula1\.com\//.test(link) ? link : "", date: decode(tag(m[1], "pubDate")) };
+      }).filter(i => i.title && i.link);
+      return json({ items }, 200, { "cache-control": "private, max-age=300" });
+    } catch { return json({ error: "F1 news is not available right now" }, 502); }
+  }
   return null;
 }
 
@@ -544,6 +683,11 @@ async function route(request, env, user) {
   if (path.startsWith("/api/music/")) {
     const mr = await musicRoute(request, env, path, method, url);
     if (mr) return mr;
+  }
+
+  if (path.startsWith("/api/f1/")) {
+    const f1 = await f1Route(path, method, url);
+    if (f1) return f1;
   }
 
   if (path.startsWith("/api/prayer")) {
