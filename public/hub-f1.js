@@ -12,7 +12,7 @@
     const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
     return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(s).padStart(2, '0')}s`;
   };
-  const visible = () => !document.hidden && (typeof activeView === 'undefined' || activeView === 'hub');
+  const visible = () => !document.hidden && (typeof activeView === 'undefined' || activeView === 'f1');
 
   const css = document.createElement('style');
   css.textContent = `
@@ -55,7 +55,8 @@
   const newsIcon = '<svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h13v14H6a2 2 0 01-2-2V5zm13 4h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/></svg>';
   function tile(id, size, order, icon, title, extra) {
     if (document.getElementById(id)) return document.getElementById(id);
-    if (!window.FiqBento) return null;
+    const grid = document.getElementById('f1Grid');
+    if (!grid) return null;
     const el = document.createElement('section');
     el.id = id;
     el.className = 'px-4 py-3.5 flex flex-col gap-3';
@@ -63,7 +64,10 @@
     el.innerHTML = `<div class="bento-head"><div class="bento-head-main"><span class="bento-icon" aria-hidden="true">${icon}</span>
       <div class="min-w-0"><h2 id="${id}Title" class="bento-title">${title}</h2><p id="${id}Sub" class="bento-sub">Loading…</p></div></div>${extra || ''}</div>
       <div id="${id}Body" class="flex flex-col gap-3 min-w-0"></div>`;
-    window.FiqBento.add(el, { size, order });
+    el.classList.add('bento-tile', 'glass-surface', 'rounded-2xl');
+    el.dataset.size = size;
+    el.style.order = String(order);
+    grid.appendChild(el);
     return el;
   }
 
@@ -126,7 +130,7 @@
   }
 
   function paintLive() {
-    const el = tile('hubF1Live', 'half', 60, flagIcon, 'F1 Live Tracker', '<div class="flex items-center gap-2 shrink-0"><span id="hubF1LiveBadge"></span><a href="f1.html" target="_blank" rel="noopener" class="hub-tasks-btn min-h-[36px] px-3.5 rounded-full bg-[#B8431B] hover:bg-[#9A3412] text-white text-xs font-semibold inline-flex items-center gap-1">Driver Cam <span aria-hidden="true">↗</span></a></div>');
+    const el = tile('hubF1Live', 'half', 60, flagIcon, 'F1 Live Tracker', '<span id="hubF1LiveBadge"></span>');
     if (!el) return;
     const sub = document.getElementById('hubF1LiveSub'), body = document.getElementById('hubF1LiveBody'), badge = document.getElementById('hubF1LiveBadge');
     if (!live || live.error) {
@@ -220,12 +224,14 @@
   }
 
   function start() {
-    if (!window.FiqBento || typeof SERVER_PROXY === 'undefined' || !SERVER_PROXY) return;
+    if (!document.getElementById('f1Grid') || typeof SERVER_PROXY === 'undefined' || !SERVER_PROXY) return;
     paintLive(); paintSeason();
     refreshLive(); refreshSeason(); refreshNews();
     setInterval(() => { if (visible()) { const c = document.getElementById('f1Count'); if (c && paintSeason.next) c.textContent = left(Date.parse(paintSeason.next.start) - Date.now()); } }, 1000);
     setInterval(() => { if (visible()) { refreshSeason(); refreshNews(); } }, 15 * 60e3);
     window.addEventListener('resize', () => drawMap());
+    // The F1 tab is hidden until opened: draw the map and refresh when it is shown
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-view="f1"]')) setTimeout(() => { drawMap(); refreshLive(); }, 60); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLive(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
