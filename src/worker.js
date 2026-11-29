@@ -544,7 +544,12 @@ async function openf1(q, ttl, timeoutMs = 9000) {
   try {
     const hit = await caches.default.match(key);
     if (hit) { const d = await hit.json(); return Array.isArray(d) ? d : []; }
-    const res = await fetch(key.url, { headers: { accept: "application/json", "user-agent": "fiqstudio-hub" }, signal: AbortSignal.timeout(timeoutMs) });
+    let res;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      res = await fetch(key.url, { headers: { accept: "application/json", "user-agent": "fiqstudio-hub" }, signal: AbortSignal.timeout(timeoutMs) });
+      if (res.status !== 429) break; // OpenF1 allows about 3 requests a second
+      await new Promise(r => setTimeout(r, 450 * (attempt + 1)));
+    }
     const d = res.ok ? await res.json() : []; // OpenF1 answers 404 when a query has no rows
     const out = Array.isArray(d) ? d : [];
     if (res.ok || res.status === 404) await caches.default.put(key, new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + ttl } }));
@@ -649,25 +654,21 @@ async function f1Route(path, method, url) {
   if (path === "/api/f1/live") {
     const sessions = await openf1("sessions?session_key=latest", 30);
     const s = sessions[0];
-    if (!s) return json({ error: "No F1 session data right now" }, 502);
+    if (!s) return json({ error: "F1 timing is busy or locked right now. Try again later." }, 502);
     const start = Date.parse(s.date_start), end = Date.parse(s.date_end), now = Date.now();
-    const live = now >= start - 10 * 60e3 && now <= end + 30 * 60e3;
+    // OpenF1 keeps data from 30 min before to 30 min after a session for paying sponsors only.
+    const live = now >= start - 30 * 60e3 && now <= end + 30 * 60e3;
     const key = s.session_key;
-    const [drivers, positions, control] = await Promise.all([
-      openf1(`drivers?session_key=${key}`, 3600),
-      openf1(`position?session_key=${key}${live ? `&date>${new Date(now - 10 * 60e3).toISOString()}` : ""}`, live ? 5 : 300),
-      openf1(`race_control?session_key=${key}`, live ? 10 : 300)
-    ]);
+    if (live) return json({
+      session: { key, name: s.session_name, type: s.session_type, circuit: s.circuit_short_name, country: s.country_name, start: s.date_start, end: s.date_end, live, freeFrom: new Date(end + 30 * 60e3).toISOString() },
+      locked: true, drivers: [], order: [], cars: [], messages: []
+    }, 200, { "cache-control": "no-store" });
+    const drivers = await openf1(`drivers?session_key=${key}`, 3600);
+    const positions = await openf1(`position?session_key=${key}${live ? `&date>${new Date(Math.floor(now / 10000) * 10000 - 10 * 60e3).toISOString()}` : ""}`, live ? 10 : 300);
+    const control = await openf1(`race_control?session_key=${key}`, live ? 15 : 300);
     const pos = new Map();
     for (const p of positions) pos.set(p.driver_number, p.position); // later rows win
-    let cars = [];
-    if (live) {
-      const since = new Date(now - 6000).toISOString();
-      const loc = await openf1(`location?session_key=${key}&date>${since}`, 3);
-      const latest = new Map();
-      for (const l of loc) latest.set(l.driver_number, l);
-      cars = [...latest.values()].map(l => ({ n: l.driver_number, x: l.x, y: l.y }));
-    }
+    const cars = [];
     return json({
       session: { key, name: s.session_name, type: s.session_type, circuit: s.circuit_short_name, country: s.country_name, start: s.date_start, end: s.date_end, live },
       drivers: drivers.map(d => ({ n: d.driver_number, code: d.name_acronym, name: d.full_name, team: d.team_name, colour: d.team_colour ? "#" + d.team_colour : "#888888" })),
@@ -675,6 +676,56 @@ async function f1Route(path, method, url) {
       cars,
       messages: control.slice(-5).reverse().map(m => ({ at: m.date, text: String(m.message || "").slice(0, 160), flag: m.flag || "" }))
     }, 200, { "cache-control": "no-store" });
+  }
+
+  // Driver Cam (replay): OpenF1 gives free data 30 minutes after a session ends (live data is a paid
+  // OpenF1 plan). Data comes in 60-second chunks the page plays back, so a minute of replay costs
+  // about 5 upstream requests (free limit: 30 a minute). Chunks are cached for a day.
+  if (path === "/api/f1/cam") {
+    const n = Number(url.searchParams.get("n"));
+    const sessions = await openf1("sessions?session_key=latest", 60);
+    const s = sessions[0];
+    if (!s) return json({ error: "No F1 session data right now" }, 502);
+    const key = s.session_key, start = Date.parse(s.date_start), end = Date.parse(s.date_end), now = Date.now();
+    const liveWindow = now >= start - 30 * 60e3 && now <= end + 30 * 60e3;
+    const drivers = await openf1(`drivers?session_key=${key}`, 3600);
+    const base = {
+      session: { key, name: s.session_name, type: s.session_type, circuit: s.circuit_short_name, country: s.country_name, start: s.date_start, end: s.date_end, live: liveWindow, freeFrom: new Date(end + 30 * 60e3).toISOString() },
+      drivers: drivers.map(d => ({ n: d.driver_number, code: d.name_acronym, name: d.full_name, team: d.team_name, colour: d.team_colour ? "#" + d.team_colour : "#888888", photo: d.headshot_url || "" }))
+    };
+    const at = Date.parse(url.searchParams.get("at") || "");
+    if (liveWindow) return json({ ...base, mode: "locked" }, 200, { "cache-control": "no-store" });
+    if (Number.isNaN(at)) return json({ ...base, mode: "idle" }, 200, { "cache-control": "no-store" });
+
+    const C = Math.floor(Math.min(Math.max(at, start), end) / 60000) * 60000, E = C + 60000;
+    const iso = ms => new Date(ms).toISOString();
+    const hasDriver = Number.isFinite(n) && n > 0;
+    const car = hasDriver ? await openf1(`car_data?session_key=${key}&driver_number=${n}&date>=${iso(C)}&date<${iso(E)}`, 86400, 20000) : [];
+    const loc = await openf1(`location?session_key=${key}&date>=${iso(C)}&date<${iso(E)}`, 86400, 25000);
+    const ints = await openf1(`intervals?session_key=${key}&date>=${iso(C - 30000)}&date<${iso(E)}`, 86400, 20000);
+    const pos = await openf1(`position?session_key=${key}&date<${iso(E)}`, 86400, 20000);
+    const rc = await openf1(`race_control?session_key=${key}&date<${iso(E)}`, 86400);
+    const laps = hasDriver ? await openf1(`laps?session_key=${key}&driver_number=${n}`, 86400) : [];
+
+    const pct = v => (typeof v === "number" && v >= 0 && v <= 100) ? v : 0; // 104 = no data (car in the garage)
+    // Location: keep 2 samples a second per driver
+    const lastKept = new Map(), locOut = [];
+    for (const l of loc) {
+      if (!l.x && !l.y) continue;
+      const t = Date.parse(l.date), k = lastKept.get(l.driver_number) || 0;
+      if (t - k >= 480) { lastKept.set(l.driver_number, t); locOut.push([l.driver_number, t, l.x, l.y]); }
+    }
+    const place = new Map(); for (const p of pos) place.set(p.driver_number, p.position);
+    const gap = new Map(); for (const i of ints) gap.set(i.driver_number, i);
+    const fmtGap = v => v == null ? "" : typeof v === "number" ? (v === 0 ? "" : "+" + v.toFixed(3)) : String(v);
+    return json({
+      ...base, mode: "replay", chunk: { from: C, to: E },
+      car: car.map(c => [Date.parse(c.date), c.speed || 0, c.rpm || 0, c.n_gear || 0, pct(c.throttle), pct(c.brake), c.drs ?? null]),
+      loc: locOut,
+      order: [...place.entries()].sort((a, b) => a[1] - b[1]).map(([dn, p]) => ({ n: dn, pos: p, gap: fmtGap(gap.get(dn)?.gap_to_leader), int: fmtGap(gap.get(dn)?.interval) })),
+      laps: laps.filter(l => l.date_start).map(l => [l.lap_number, Date.parse(l.date_start), l.lap_duration ?? null, l.duration_sector_1 ?? null, l.duration_sector_2 ?? null, l.duration_sector_3 ?? null, !!l.is_pit_out_lap]),
+      messages: rc.slice(-3).reverse().map(m => ({ at: m.date, text: String(m.message || "").slice(0, 160) }))
+    }, 200, { "cache-control": "private, max-age=3600" });
   }
 
   if (path === "/api/f1/track") {

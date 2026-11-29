@@ -126,7 +126,7 @@
   }
 
   function paintLive() {
-    const el = tile('hubF1Live', 'half', 60, flagIcon, 'F1 Live Tracker', '<span id="hubF1LiveBadge"></span>');
+    const el = tile('hubF1Live', 'half', 60, flagIcon, 'F1 Live Tracker', '<div class="flex items-center gap-2 shrink-0"><span id="hubF1LiveBadge"></span><a href="f1.html" target="_blank" rel="noopener" class="hub-tasks-btn min-h-[36px] px-3.5 rounded-full bg-[#B8431B] hover:bg-[#9A3412] text-white text-xs font-semibold inline-flex items-center gap-1">Driver Cam <span aria-hidden="true">↗</span></a></div>');
     if (!el) return;
     const sub = document.getElementById('hubF1LiveSub'), body = document.getElementById('hubF1LiveBody'), badge = document.getElementById('hubF1LiveBadge');
     if (!live || live.error) {
@@ -136,13 +136,18 @@
     const s = live.session;
     sub.textContent = `${s.country} · ${s.name}` + (s.live ? '' : ` · ${klDay(s.start)} ${klTime(s.start)}`);
     badge.innerHTML = s.live ? '<span class="f1-live"><i></i>Live</span>' : '<span class="f1-off">Ended</span>';
+    if (live.locked) {
+      badge.innerHTML = '<span class="f1-live"><i></i>Live</span>';
+      body.innerHTML = '<div class="bento-stat"><p class="f1-h">' + esc(s.name) + ' is on now</p><p class="f1-dim" style="white-space:normal">Live timing during a session needs a paid OpenF1 plan. The free replay opens at <b>' + esc(klTime(s.freeFrom)) + '</b> (' + esc(klDay(s.freeFrom)) + ', Malaysia time) in Driver Cam.</p></div>';
+      return;
+    }
     const dm = driverMap();
     const rows = (live.order || []).slice(0, 10).map((o) => {
       const d = dm.get(o.n) || {};
       return `<div class="f1-row"><span class="f1-pos">${o.pos}</span><span class="f1-bar" style="background:${esc(d.colour || '#888')}"></span><span class="f1-code">${esc(d.code || o.n)}</span><span class="f1-dim">${esc(d.team || '')}</span></div>`;
     }).join('');
     const msg = (live.messages || [])[0];
-    if (!document.getElementById('f1Map')) {
+    if (!document.getElementById('f1Map') || !document.getElementById('f1Order')) {
       body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr] gap-3 min-w-0">
         <div class="min-w-0"><canvas id="f1Map" class="f1-map" role="img" aria-label="Track map with car positions"></canvas></div>
         <div id="f1Order" class="flex flex-col gap-1 min-w-0"></div></div><div id="f1Msg"></div>
@@ -165,7 +170,7 @@
     liveBusy = false;
     paintLive();
     clearTimeout(liveTimer);
-    liveTimer = setTimeout(() => { if (visible()) refreshLive(); else liveTimer = setTimeout(refreshLive, 15000); }, live && live.session && live.session.live ? 4000 : 120000);
+    liveTimer = setTimeout(() => { if (visible()) refreshLive(); else liveTimer = setTimeout(refreshLive, 15000); }, live && live.locked ? 300000 : 120000);
   }
 
   // ---------------- F1 Season ----------------
