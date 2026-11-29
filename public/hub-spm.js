@@ -3,6 +3,8 @@
 (function () {
   'use strict';
   const PAPERS = [
+    { subject: 'Sejarah', code: '1249/1', paper: 'Kertas 1 (Objektif)', start: '2026-11-30T08:15', end: '2026-11-30T09:15' },
+    { subject: 'Sejarah', code: '1249/2', paper: 'Kertas 2', start: '2026-11-30T10:30', end: '2026-11-30T13:00' },
     { subject: 'Fizik', code: '4531/1', paper: 'Kertas 1 (Objektif)', start: '2026-12-03T08:15', end: '2026-12-03T09:30' },
     { subject: 'Fizik', code: '4531/2', paper: 'Kertas 2', start: '2026-12-03T10:30', end: '2026-12-03T13:00' },
     { subject: 'Sains Komputer', code: '3770/1', paper: 'Kertas 1', start: '2026-12-10T14:30', end: '2026-12-10T17:00' },
@@ -11,6 +13,14 @@
     { subject: 'Matematik Tambahan', code: '3472/1', paper: 'Kertas 1', start: '2026-12-17T08:15', end: '2026-12-17T10:15' },
     { subject: 'Matematik Tambahan', code: '3472/2', paper: 'Kertas 2', start: '2026-12-17T14:30', end: '2026-12-17T17:00' }
   ].map((p) => ({ ...p, s: Date.parse(p.start + ':00+08:00'), e: Date.parse(p.end + ':00+08:00') }));
+  // Target topics to revise (KSSM Form 4 and 5): a short guide, not a prediction of the questions.
+  const TOPICS = {
+    'Sejarah': ['Perlembagaan PTM 1957 & kemerdekaan', 'Persekutuan Tanah Melayu 1948', 'Perlembagaan Persekutuan', 'Pembentukan Malaysia', 'Sistem Persekutuan & Raja Berperlembagaan'],
+    'Fizik': ['Daya & gerakan', 'Tekanan', 'Elektrik & keelektromagnetan', 'Gelombang, cahaya & optik', 'Haba'],
+    'Sains Komputer': ['Algoritma, pseudokod & carta alir', 'Pengaturcaraan: gelung, tatasusunan, fungsi', 'Pangkalan data: ERD, normalisasi, SQL', 'Reka bentuk web & interaksi pengguna'],
+    'Kimia': ['Konsep mol & formula kimia', 'Jadual Berkala & ikatan kimia', 'Asid, bes & garam', 'Redoks & elektrokimia', 'Termokimia', 'Sebatian karbon'],
+    'Matematik Tambahan': ['Fungsi & fungsi kuadratik', 'Pembezaan & pengamiran', 'Vektor & geometri koordinat', 'Fungsi trigonometri', 'Taburan kebarangkalian', 'Pengaturcaraan linear']
+  };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const day = (ms) => new Date(ms).toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' });
   const time = (ms) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kuala_Lumpur' });
@@ -31,6 +41,10 @@
     .dark .spm-name{color:#F5EFE6}
     .spm-when{font-size:11px;color:#57534E}
     .dark .spm-when{color:#C7B8AC}
+    .spm-tp{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;list-style:none;padding:0}
+    .spm-tp li{font-size:10px;line-height:1.3;padding:2px 7px;border-radius:99px;background:rgba(28,25,23,.06);color:#44403C}
+    .dark .spm-tp li{background:rgba(245,239,230,.08);color:#D6C9BE}
+    .spm-subj{align-items:flex-start}
   `;
   document.head.appendChild(css);
 
@@ -51,7 +65,7 @@
       el.innerHTML = `<div class="bento-head"><div class="bento-head-main"><span class="bento-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5V5a2 2 0 012-2h13v15H6.5A2.5 2.5 0 004 20.5 2.5 2.5 0 006.5 23H19M8 7h7M8 11h5"/></svg></span>
         <div class="min-w-0"><h2 id="hubSpmTitle" class="bento-title">SPM 2026</h2><p id="hubSpmSub" class="bento-sub"></p></div></div></div>
         <div id="hubSpmNext"></div><div id="hubSpmList" class="flex flex-col gap-1.5"></div>
-        <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Ikut Jadual Waktu SPM 2026 (LP, 18 Ogos 2026). Semak semula dengan sekolah.</p>`;
+        <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Ikut Jadual Waktu SPM 2026 (LP, 18 Ogos 2026). Topik sasaran = panduan ulang kaji, bukan ramalan soalan. Semak semula dengan sekolah.</p>`;
       window.FiqBento.add(el, { size: 'md', order: 25 });
     }
     const now = Date.now(), subs = subjects();
@@ -69,7 +83,7 @@
       const papers = x.papers.map((p) => `${esc(p.paper.replace(' (Objektif)', ''))} ${esc(time(p.s))}–${esc(time(p.e))}`).join(' · ');
       return `<div class="spm-subj bento-stat ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''}">
         <div class="spm-days">${done ? '<b>✓</b><small>siap</small>' : `<b>${dd <= 0 ? 'Hari' : dd}</b><small>${dd <= 0 ? 'ini' : 'hari'}</small>`}</div>
-        <div class="min-w-0"><p class="spm-name">${esc(x.name)}</p><p class="spm-when">${esc(day(x.s))} · ${papers}</p></div></div>`;
+        <div class="min-w-0"><p class="spm-name">${esc(x.name)}</p><p class="spm-when">${esc(day(x.s))} · ${papers}</p>${!done && TOPICS[x.name] ? `<ul class="spm-tp" aria-label="Topik sasaran ${esc(x.name)}">${TOPICS[x.name].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></div>`;
     }).join('');
   }
 
