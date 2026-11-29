@@ -2,10 +2,11 @@
  * FIQSTUDIO AI Team: four Claude agents that work on tasks assigned to them in the Task Manager.
  * Fiq builds the websites; the agents do the rest and hand every result back for review.
  *
- *   AI PM          plans projects, breaks work into tasks, writes reports
- *   AI Copywriter  website copy, captions, ads, product text (BM / EN)
- *   AI Support     drafts emails / WhatsApp messages to clients, quotes, summaries (Fiq sends them)
- *   AI QA & SEO    checks a client website (the Worker fetches it) and lists fixes
+ *   Amir    (Project Manager)  plans projects, breaks work into tasks, writes reports
+ *   Lisa    (Copywriter)       website copy, captions, ads, product text (BM / EN)
+ *   Zara    (Client Support)   drafts emails / WhatsApp messages to clients, quotes, summaries (Fiq sends them)
+ *   Danial  (QA & SEO)         checks a client website (the Worker fetches it) and lists fixes
+ * The names are internal: the agents are marked as AI everywhere in the app.
  *
  * How it runs:
  *   - Every 15 minutes (cron in wrangler.jsonc) and on "Run now", the Worker picks up to
@@ -20,20 +21,21 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 export const AI_AGENTS = {
-  "AI PM": {
+  "Amir": {
     role: "Project Manager",
-    brief: "You are the project manager. Plan website projects, break work into clear tasks with owners and due dates, check deadlines and risks, and write short progress reports. When the task asks for a plan or breakdown, add the tasks to newTasks. Give website building and design tasks to Fiq; give copy to \"AI Copywriter\", client messages to \"AI Support\", and site checks to \"AI QA & SEO\"."
+    brief: "You are the project manager. Plan website projects, break work into clear tasks with owners and due dates, check deadlines and risks, and write short progress reports. When the task asks for a plan or breakdown, add the tasks to newTasks. Give website building and design tasks to Fiq; give copy to \"Lisa\" (AI copywriter), client messages to \"Zara\" (AI client support), and site checks to \"Danial\" (AI QA & SEO)."
   },
-  "AI Copywriter": {
+  "Lisa": {
     role: "Copywriter",
     brief: "You are the copywriter. Write website copy, headlines, about pages, product and service descriptions, social media captions and ad text. Write ready-to-paste copy with clear section headings, in the client's language and tone. Offer 2 options for headlines and calls to action."
   },
-  "AI Support": {
+  "Zara": {
     role: "Client Support",
     brief: "You are client support. Draft emails and WhatsApp messages to clients, follow-ups, quotation text, and summaries of client feedback. Fiq reviews and sends every message himself, so write the draft ready to send, signed as \"Fiq, FIQSTUDIO\". Never promise prices, dates or features that are not in the data; leave [placeholders] instead."
   },
-  "AI QA & SEO": {
+  "Danial": {
     role: "QA & SEO",
+    checksSite: true,
     brief: "You are QA and SEO. You get a report the system made by fetching the client's website. Check it for broken or slow pages, missing title or meta description, heading structure, images without alt text, mobile and basic SEO problems, and spelling. List problems by priority with the exact fix. Add one task for Fiq in newTasks for each important fix."
   }
 };
@@ -192,7 +194,7 @@ async function runAgent(client, agentName, task, ctx) {
   const agent = AI_AGENTS[agentName];
   const parts = [
     `Today (Malaysia): ${ctx.today}`,
-    `Your role: ${agent.role} ("${agentName}")`,
+    `You are ${agentName}, the AI ${agent.role} of the team`,
     "",
     "TASK",
     JSON.stringify({ title: task.title, priority: task.priority, due: task.due, notes: task.notes || task.description || "", previousAnswerFromFiq: task.aiAnswer || "" }, null, 2)
@@ -253,7 +255,7 @@ export async function processAiQueue(env, { limit = MAX_PER_RUN } = {}) {
       today: klToday(),
       project, client: client_,
       projectTasks: project ? tasks.filter(t => t.projectId === project.id && t.id !== task.id).slice(0, 40) : [],
-      site: agentName === "AI QA & SEO" ? await siteReport(pickUrl(task, client_)) : ""
+      site: AI_AGENTS[agentName].checksSite ? await siteReport(pickUrl(task, client_)) : ""
     };
     try {
       const { out, usage } = await runAgent(client, agentName, task, ctx);
