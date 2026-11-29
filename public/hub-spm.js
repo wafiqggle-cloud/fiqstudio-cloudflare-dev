@@ -13,13 +13,30 @@
     { subject: 'Matematik Tambahan', code: '3472/1', paper: 'Kertas 1', start: '2026-12-17T08:15', end: '2026-12-17T10:15' },
     { subject: 'Matematik Tambahan', code: '3472/2', paper: 'Kertas 2', start: '2026-12-17T14:30', end: '2026-12-17T17:00' }
   ].map((p) => ({ ...p, s: Date.parse(p.start + ':00+08:00'), e: Date.parse(p.end + ':00+08:00') }));
-  // Target topics to revise (KSSM Form 4 and 5): a short guide, not a prediction of the questions.
+  // Form 4 and Form 5 topics from KSSM (checked Nov 2026, not made up):
+  //   Sejarah, Fizik, Matematik Tambahan, Sains Komputer: DSKP KSSM Tingkatan 4 dan 5 (Bahagian Pembangunan Kurikulum, KPM)
+  //   Sejarah T5 bab: perincian DSKP vs buku teks (ipim.jmm.gov.my); Kimia: buku teks KSSM T4 dan T5 bab 1-8 / 1-5
   const TOPICS = {
-    'Sejarah': ['Perlembagaan PTM 1957 & kemerdekaan', 'Persekutuan Tanah Melayu 1948', 'Perlembagaan Persekutuan', 'Pembentukan Malaysia', 'Sistem Persekutuan & Raja Berperlembagaan'],
-    'Fizik': ['Daya & gerakan', 'Tekanan', 'Elektrik & keelektromagnetan', 'Gelombang, cahaya & optik', 'Haba'],
-    'Sains Komputer': ['Algoritma, pseudokod & carta alir', 'Pengaturcaraan: gelung, tatasusunan, fungsi', 'Pangkalan data: ERD, normalisasi, SQL', 'Reka bentuk web & interaksi pengguna'],
-    'Kimia': ['Konsep mol & formula kimia', 'Jadual Berkala & ikatan kimia', 'Asid, bes & garam', 'Redoks & elektrokimia', 'Termokimia', 'Sebatian karbon'],
-    'Matematik Tambahan': ['Fungsi & fungsi kuadratik', 'Pembezaan & pengamiran', 'Vektor & geometri koordinat', 'Fungsi trigonometri', 'Taburan kebarangkalian', 'Pengaturcaraan linear']
+    'Sejarah': {
+      f4: ['Warisan Negara Bangsa', 'Nasionalisme', 'Konflik Dunia & Pendudukan Jepun', 'Era Peralihan Kuasa British', 'Persekutuan Tanah Melayu 1948', 'Ancaman Komunis & Darurat 1948', 'Usaha ke arah Kemerdekaan', 'Pilihan Raya', 'Perlembagaan PTM 1957', 'Pemasyhuran Kemerdekaan'],
+      f5: ['Kedaulatan Negara', 'Perlembagaan Persekutuan', 'Raja Berperlembagaan & Demokrasi Berparlimen', 'Sistem Persekutuan', 'Pembentukan Malaysia', 'Cabaran Selepas Pembentukan Malaysia', 'Membina Kesejahteraan Negara', 'Membina Kemakmuran Negara', 'Dasar Luar Malaysia', 'Kecemerlangan Malaysia di Persada Dunia']
+    },
+    'Fizik': {
+      f4: ['Asas Fizik', 'Mekanik Newton', 'Haba', 'Gelombang, Cahaya & Optik'],
+      f5: ['Mekanik Newton', 'Elektrik & Keelektromagnetan', 'Fizik Gunaan', 'Fizik Moden']
+    },
+    'Sains Komputer': {
+      f4: ['Pengaturcaraan', 'Pangkalan Data', 'Interaksi Manusia & Komputer'],
+      f5: ['Pengkomputeran', 'Pangkalan Data Lanjutan', 'Pengaturcaraan Berasaskan Web']
+    },
+    'Kimia': {
+      f4: ['Pengenalan kepada Kimia', 'Jirim & Struktur Atom', 'Konsep Mol, Formula & Persamaan Kimia', 'Jadual Berkala Unsur', 'Ikatan Kimia', 'Asid, Bes & Garam', 'Kadar Tindak Balas', 'Bahan Buatan dalam Industri'],
+      f5: ['Keseimbangan Redoks', 'Sebatian Karbon', 'Termokimia', 'Polimer', 'Kimia Konsumer & Industri']
+    },
+    'Matematik Tambahan': {
+      f4: ['Fungsi', 'Fungsi Kuadratik', 'Sistem Persamaan', 'Indeks, Surd & Logaritma', 'Janjang', 'Hukum Linear', 'Geometri Koordinat', 'Vektor', 'Penyelesaian Segi Tiga', 'Nombor Indeks'],
+      f5: ['Sukatan Membulat', 'Pembezaan', 'Pengamiran', 'Pilih Atur & Gabungan', 'Taburan Kebarangkalian', 'Fungsi Trigonometri', 'Pengaturcaraan Linear', 'Kinematik Gerakan Linear']
+    }
   };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const day = (ms) => new Date(ms).toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' });
@@ -45,6 +62,7 @@
     .spm-tp li{font-size:10px;line-height:1.3;padding:2px 7px;border-radius:99px;background:rgba(28,25,23,.06);color:#44403C}
     .dark .spm-tp li{background:rgba(245,239,230,.08);color:#D6C9BE}
     .spm-subj{align-items:flex-start}
+    .spm-tp li.spm-tf{background:#B8431B;color:#fff;font-weight:700}
   `;
   document.head.appendChild(css);
 
@@ -65,7 +83,7 @@
       el.innerHTML = `<div class="bento-head"><div class="bento-head-main"><span class="bento-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5V5a2 2 0 012-2h13v15H6.5A2.5 2.5 0 004 20.5 2.5 2.5 0 006.5 23H19M8 7h7M8 11h5"/></svg></span>
         <div class="min-w-0"><h2 id="hubSpmTitle" class="bento-title">SPM 2026</h2><p id="hubSpmSub" class="bento-sub"></p></div></div></div>
         <div id="hubSpmNext"></div><div id="hubSpmList" class="flex flex-col gap-1.5"></div>
-        <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Ikut Jadual Waktu SPM 2026 (LP, 18 Ogos 2026). Topik sasaran = panduan ulang kaji, bukan ramalan soalan. Semak semula dengan sekolah.</p>`;
+        <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Ikut Jadual Waktu SPM 2026 (LP, 18 Ogos 2026). Topik T4 & T5 ikut DSKP/buku teks KSSM (KPM). Semak semula dengan sekolah.</p>`;
       window.FiqBento.add(el, { size: 'md', order: 25 });
     }
     const now = Date.now(), subs = subjects();
@@ -83,7 +101,7 @@
       const papers = x.papers.map((p) => `${esc(p.paper.replace(' (Objektif)', ''))} ${esc(time(p.s))}–${esc(time(p.e))}`).join(' · ');
       return `<div class="spm-subj bento-stat ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''}">
         <div class="spm-days">${done ? '<b>✓</b><small>siap</small>' : `<b>${dd <= 0 ? 'Hari' : dd}</b><small>${dd <= 0 ? 'ini' : 'hari'}</small>`}</div>
-        <div class="min-w-0"><p class="spm-name">${esc(x.name)}</p><p class="spm-when">${esc(day(x.s))} · ${papers}</p>${!done && TOPICS[x.name] ? `<ul class="spm-tp" aria-label="Topik sasaran ${esc(x.name)}">${TOPICS[x.name].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></div>`;
+        <div class="min-w-0"><p class="spm-name">${esc(x.name)}</p><p class="spm-when">${esc(day(x.s))} · ${papers}</p>${!done && TOPICS[x.name] ? ['f4', 'f5'].map((f) => `<ul class="spm-tp" aria-label="Topik ${f === 'f4' ? 'Tingkatan 4' : 'Tingkatan 5'} ${esc(x.name)}"><li class="spm-tf">${f === 'f4' ? 'T4' : 'T5'}</li>${TOPICS[x.name][f].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`).join('') : ''}</div></div>`;
     }).join('');
   }
 
