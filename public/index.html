@@ -2140,20 +2140,58 @@
         }
         const res = await driveFileFetch(track.driveId, { Range: 'bytes=0-1048575' });
         if (res.ok || res.status === 206) {
-          const blob = await res.blob();
+          let blob = await res.blob();
+          // Big cover art can push the FLAC tags past the first 1 MB: fetch up to the end of the tag blocks (max 12 MB).
+          const need = await flacMetadataEnd(blob);
+          if (need > blob.size && need <= 12 * 1024 * 1024) {
+            const more = await driveFileFetch(track.driveId, { Range: 'bytes=0-' + (need - 1) });
+            if (more.ok || more.status === 206) blob = await more.blob();
+          }
           const meta = await extractAudioMetadata(blob);
           let changed = false;
           if (meta.title && track.title !== meta.title) { track.title = meta.title; changed = true; }
           if (meta.artist && track.artist !== meta.artist) { track.artist = meta.artist; changed = true; }
           if (meta.album && track.album !== meta.album) { track.album = meta.album; changed = true; }
           if (meta.coverUrl) { track.coverUrl = meta.coverUrl; changed = true; }
+          if (meta.lyrics && !track.lyrics) { track.lyrics = meta.lyrics; changed = true; }
+          // Last resort: no picture in the file or folder, so look the song up online by its tags.
+          if (!track.coverUrl && track.artist && track.title) {
+            const online = await fetchOnlineCover(track.title, track.artist);
+            if (online) { track.coverUrl = online; changed = true; }
+          }
           if (changed) {
             saveGdriveTrackCache();
             renderMusicPlayer();
             if (activeView === 'settings') renderSettingsMusic();
+            if (activeView === 'music' && window.FiqMusicPage) window.FiqMusicPage.refresh(false);
           }
         }
       } catch (e) {}
+    }
+
+    async function fetchOnlineCover(title, artist) {
+      try {
+        const r = await fetch('/api/music/art?title=' + encodeURIComponent(title) + '&artist=' + encodeURIComponent(artist), { credentials: 'same-origin' });
+        const type = r.headers.get('content-type') || '';
+        if (!r.ok || !type.startsWith('image/')) return '';
+        return URL.createObjectURL(await r.blob());
+      } catch (e) { return ''; }
+    }
+
+    // Byte offset where a FLAC file's metadata blocks end (0 if not FLAC or unknown).
+    async function flacMetadataEnd(blob) {
+      try {
+        const b = new Uint8Array(await blob.slice(0, Math.min(blob.size, 1048576)).arrayBuffer());
+        if (!(b[0] === 0x66 && b[1] === 0x4C && b[2] === 0x61 && b[3] === 0x43)) return 0;
+        let off = 4;
+        while (off + 4 <= b.length) {
+          const last = (b[off] & 0x80) !== 0;
+          const len = (b[off + 1] << 16) | (b[off + 2] << 8) | b[off + 3];
+          off += 4 + len;
+          if (last || off + 4 > b.length) return off;
+        }
+        return off;
+      } catch (e) { return 0; }
     }
 
     async function listDriveFolderItems(folderId) {
@@ -2292,9 +2330,9 @@
 
     // Extract embedded album cover + title/artist/album from FLAC (VORBIS_COMMENT + PICTURE) or MP3 (ID3v2)
     async function extractAudioMetadata(file) {
-      const meta = { title: '', artist: '', album: '', coverUrl: '' };
+      const meta = { title: '', artist: '', album: '', coverUrl: '', lyrics: '' };
       try {
-        const sliceSize = Math.min(file.size, 6 * 1024 * 1024);
+        const sliceSize = Math.min(file.size, 12 * 1024 * 1024);
         const buf = await file.slice(0, sliceSize).arrayBuffer();
         const bytes = new Uint8Array(buf);
         const dv = new DataView(buf);
@@ -2333,6 +2371,7 @@
                       if (k === 'TITLE' && v) meta.title = v;
                       if (k === 'ARTIST' && v) meta.artist = v;
                       if (k === 'ALBUM' && v) meta.album = v;
+                      if ((k === 'LYRICS' || k === 'UNSYNCEDLYRICS' || k === 'SYNCEDLYRICS') && v && !meta.lyrics) meta.lyrics = v;
                     }
                   }
                 }
@@ -6222,7 +6261,8 @@
   <script src="hub-tasks.js?v=3"></script>
   <script src="hub-prayer.js?v=2"></script>
   <script src="hub-spm.js?v=2"></script>
-  <script src="hub-music.js?v=1"></script>
+  <script src="hub-music.js?v=3"></script>
+  <script src="hub-nowplaying.js?v=1"></script>
   <script src="hub-f1.js?v=4"></script>
   <script src="motion.js?v=1"></script>
 </body>

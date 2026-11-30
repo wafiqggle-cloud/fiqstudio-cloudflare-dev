@@ -532,6 +532,79 @@ async function musicRoute(request, env, path, method, url) {
     }
     return new Response(method === "HEAD" ? null : up.body, { status: up.status, headers: out });
   }
+
+  // Cover art fallback for songs with no picture in the file or folder: look up the song on the
+  // iTunes Search API (no key) and return the artwork image itself, cached at the edge for a week.
+  if (path === "/api/music/art") {
+    const clean = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const title = clean(url.searchParams.get("title")), artist = clean(url.searchParams.get("artist"));
+    if (!title || !artist) return json({ ok: false, error: "title and artist required" }, 400);
+    const norm = (v) => v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
+    const cacheKey = new Request(`https://music-art.fiqstudio.internal/${encodeURIComponent(norm(artist))}/${encodeURIComponent(norm(title))}`);
+    const hit = await caches.default.match(cacheKey);
+    if (hit) return hit;
+    let res = json({ ok: false, error: "No artwork found" }, 404, { "cache-control": "private, max-age=86400" });
+    try {
+      const q = new URL("https://itunes.apple.com/search");
+      q.searchParams.set("term", `${artist} ${title}`); q.searchParams.set("media", "music"); q.searchParams.set("entity", "song"); q.searchParams.set("limit", "10");
+      const sr = await fetch(q, { signal: AbortSignal.timeout(8000) });
+      const data = sr.ok ? await sr.json() : { results: [] };
+      const t = norm(title), a = norm(artist);
+      // Only accept a result whose song title and artist both match, so we never show the wrong cover.
+      const pick = (data.results || []).find((r) => r.artworkUrl100 && norm(r.trackName || "").includes(t) && (norm(r.artistName || "").includes(a) || a.includes(norm(r.artistName || "_"))));
+      if (pick) {
+        const img = await fetch(pick.artworkUrl100.replace(/\/\d+x\d+bb\./, "/600x600bb."), { signal: AbortSignal.timeout(8000) });
+        const type = img.headers.get("content-type") || "";
+        if (img.ok && type.startsWith("image/")) {
+          res = new Response(img.body, { headers: { "content-type": type, "cache-control": "private, max-age=604800", "x-content-type-options": "nosniff" } });
+        }
+      }
+    } catch (e) {}
+    if (res.ok) await caches.default.put(cacheKey, res.clone());
+    return res;
+  }
+
+  // Lyrics from LRCLIB (free, no key). Timed lyrics when available, plain text otherwise.
+  // With no artist, a search result is only used when its length matches the song within 3 seconds.
+  if (path === "/api/music/lyrics") {
+    const clean = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 150);
+    const title = clean(url.searchParams.get("title")), artist = clean(url.searchParams.get("artist")), album = clean(url.searchParams.get("album"));
+    const duration = Math.round(Number(url.searchParams.get("duration")) || 0);
+    if (!title) return json({ ok: false, error: "title required" }, 400);
+    const norm = (v) => v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
+    const cacheKey = new Request(`https://music-lyrics.fiqstudio.internal/${encodeURIComponent(norm(artist))}/${encodeURIComponent(norm(title))}/${duration}`);
+    const hit = await caches.default.match(cacheKey);
+    if (hit) return hit;
+    const LRC = "https://lrclib.net/api";
+    const opts = { headers: { "user-agent": "FiqStudio Hub (personal music player)" }, signal: AbortSignal.timeout(9000) };
+    const shape = (r) => ({ ok: true, title: r.trackName || title, artist: r.artistName || artist, instrumental: !!r.instrumental, synced: r.syncedLyrics || "", plain: r.plainLyrics || "" });
+    let out = null;
+    try {
+      if (artist) {
+        const q = new URLSearchParams({ track_name: title, artist_name: artist });
+        if (album) q.set("album_name", album);
+        if (duration) q.set("duration", String(duration));
+        const r = await fetch(`${LRC}/get?${q}`, opts);
+        if (r.ok) { const d = await r.json(); if (d && (d.syncedLyrics || d.plainLyrics || d.instrumental)) out = shape(d); }
+      }
+      if (!out) {
+        const q = new URLSearchParams({ track_name: title });
+        if (artist) q.set("artist_name", artist);
+        const r = await fetch(`${LRC}/search?${q}`, opts);
+        const list = r.ok ? await r.json() : [];
+        const t = norm(title), a = norm(artist);
+        const fit = (Array.isArray(list) ? list : []).filter((x) => (x.syncedLyrics || x.plainLyrics) && norm(x.trackName || "") === t &&
+          (a ? norm(x.artistName || "").includes(a) || a.includes(norm(x.artistName || "_")) : duration && Math.abs((x.duration || 0) - duration) <= 3));
+        fit.sort((x, y) => (y.syncedLyrics ? 1 : 0) - (x.syncedLyrics ? 1 : 0) || Math.abs((x.duration || 0) - duration) - Math.abs((y.duration || 0) - duration));
+        if (fit[0]) out = shape(fit[0]);
+      }
+    } catch (e) {
+      return json({ ok: false, error: "Lyrics service is not available right now" }, 502);
+    }
+    const res = out ? json(out, 200, { "cache-control": "private, max-age=604800" }) : json({ ok: false, error: "No lyrics found" }, 404, { "cache-control": "private, max-age=86400" });
+    await caches.default.put(cacheKey, res.clone());
+    return res;
+  }
   return null;
 }
 
