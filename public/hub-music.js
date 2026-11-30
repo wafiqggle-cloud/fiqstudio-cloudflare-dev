@@ -120,9 +120,14 @@
   .mpf-ly{display:block;width:100%;text-align:left;font-size:clamp(26px,3.1vw,42px);line-height:1.22;font-weight:800;letter-spacing:-.022em;padding:12px 0;color:rgba(255,255,255,.34);filter:blur(var(--bl,0px));transform-origin:left center;transition:color .45s ease,filter .5s ease,transform .7s cubic-bezier(.2,.8,.2,1),opacity .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
   @media (hover:hover){.mpf-ly:hover{color:rgba(255,255,255,.6);filter:none}}
   .mpf-ly.past{color:rgba(255,255,255,.3)}
-  .mpf-ly span{color:inherit}
   .mpf-ly.on{transform:scale(1.035);filter:none}
-  .mpf-ly.on span{color:transparent;background-image:linear-gradient(90deg,#fff calc(var(--p,0) * 100%),rgba(255,255,255,.42) calc(var(--p,0) * 100% + 4%));-webkit-background-clip:text;background-clip:text}
+  .mpf-ly .w{display:inline-block;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+  .mpf-ly.on .w{color:transparent;-webkit-text-fill-color:transparent;background-image:linear-gradient(90deg,#fff calc(var(--p,0) * 115% - 15%),rgba(255,255,255,.4) calc(var(--p,0) * 115%));-webkit-background-clip:text;background-clip:text}
+  .mpf-ly.on .w.sung{transform:translateY(-2px)}
+  .mpf-sync{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.75}.mpf-sync:empty{display:none}
+  .mpf-sync span{flex:1;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  .mpf-sync b{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+  .mpf-sb{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:16px;line-height:1;cursor:pointer;transition:background-color .15s,transform .2s}.mpf-sb:hover{background:rgba(255,255,255,.26)}.mpf-sb:active{transform:scale(.9)}
   .mpf-ly.gap{padding:18px 0}
   .mpf-dots{display:inline-flex;gap:9px}.mpf-dots i{width:11px;height:11px;border-radius:50%;background:currentColor;transition:transform .4s}
   .mpf-ly.gap.on{color:#fff}.mpf-ly.gap.on .mpf-dots i{animation:mpfDot 1.6s ease-in-out infinite}.mpf-ly.gap.on .mpf-dots i:nth-child(2){animation-delay:.2s}.mpf-ly.gap.on .mpf-dots i:nth-child(3){animation-delay:.4s}
@@ -178,19 +183,44 @@
   const playing = () => { const a = audio(); return !!(a && !a.paused && a.getAttribute('src')); };
 
   // ---------- Lyrics: from the song file first, then LRCLIB through the Worker ----------
-  const lyr = { open: false, key: '', status: 'idle', lines: [], plain: '', active: -1, holdUntil: 0 };
+  const lyr = { open: false, key: '', status: 'idle', lines: [], plain: '', active: -1, holdUntil: 0, delay: 0 };
   const lyrCache = new Map();
   const keyOf = (t) => (t ? t.driveId || t.title : '');
+  const ts = (m, sec) => +m * 60 + parseFloat(String(sec).replace(':', '.'));
   function parseLrc(text) {
-    const out = [];
-    String(text || '').split(/\r?\n/).forEach((line) => {
-      const tags = [...line.matchAll(/\[(\d{1,2}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g)];
+    const raw = String(text || '').split(/\r?\n/), out = [];
+    let off = 0; raw.forEach((l) => { const m = /^\s*\[offset:\s*([+-]?\d+)\s*\]/i.exec(l); if (m) off = +m[1] / 1000; });
+    raw.forEach((line) => {
+      const tags = [...line.matchAll(/\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g)];
       if (!tags.length) return;
-      const words = line.replace(/\[[^\]]*\]/g, '').trim();
-      tags.forEach((m) => out.push({ t: +m[1] * 60 + parseFloat(m[2].replace(':', '.')), text: words }));
+      const body = line.replace(/\[[^\]]*\]/g, '');
+      // Enhanced LRC has a time before each word: <00:12.34> word
+      const words = []; let wm; const wre = /<(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)>([^<]*)/g;
+      while ((wm = wre.exec(body))) wm[3].trim().split(/\s+/).forEach((w, n) => words.push({ t: ts(wm[1], wm[2]) - off + n * 0.18, w }));
+      const plain = body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      tags.forEach((m) => out.push({ t: Math.max(0, ts(m[1], m[2]) - off), text: plain, words: words.length ? words.map((x) => ({ ...x })) : null }));
     });
-    return out.sort((a, b) => a.t - b.t);
+    out.sort((a, b) => a.t - b.t);
+    // Word pacing: without word times, spread the words over the part of the line that is sung
+    // (about 75 ms per letter, never longer than the gap to the next line).
+    out.forEach((l, i) => {
+      if (!l.text) return;
+      const next = i + 1 < out.length ? out[i + 1].t : l.t + 6, gap = Math.max(0.6, next - l.t);
+      if (!l.words) {
+        const ws = l.text.split(' '), chars = ws.reduce((n, w) => n + w.length + 1, 0);
+        const sung = Math.min(gap * 0.92, Math.max(0.9, chars * 0.075));
+        let acc = 0; l.words = ws.map((w) => { const t = l.t + (sung * acc) / chars; acc += w.length + 1; return { t, w }; });
+        l.words.forEach((w, k) => (w.e = k + 1 < l.words.length ? l.words[k + 1].t : l.t + sung));
+      } else {
+        l.words.forEach((w, k) => (w.e = k + 1 < l.words.length ? l.words[k + 1].t : Math.min(next, w.t + 0.7)));
+      }
+    });
+    return out;
   }
+  // Per-song timing nudge (seconds), saved on this device.
+  const delayKey = (k) => 'fiq_lyr_delay_' + k;
+  const readDelay = (k) => { try { return +localStorage.getItem(delayKey(k)) || 0; } catch (e) { return 0; } };
+  const saveDelay = (k, v) => { try { if (v) localStorage.setItem(delayKey(k), String(v)); else localStorage.removeItem(delayKey(k)); } catch (e) {} };
   function setLyrics(data) {
     const lines = parseLrc(data.synced || '');
     if (lines.length) { lyr.status = 'ok'; lyr.lines = lines; lyr.plain = ''; }
@@ -202,11 +232,19 @@
   async function loadLyrics() {
     const t = queue()[cur()], k = keyOf(t);
     if (!t || k === lyr.key) return;
-    lyr.key = k;
+    lyr.key = k; lyr.delay = readDelay(k); paintSync();
     if (lyrCache.has(k)) { setLyrics(lyrCache.get(k)); paintLyrics(); return; }
     if (t.lyrics) { const d = parseLrc(t.lyrics).length ? { synced: t.lyrics } : { plain: t.lyrics }; lyrCache.set(k, d); setLyrics(d); paintLyrics(); return; }
     lyr.status = 'loading'; paintLyrics();
-    const a = audio(), dur = a && isFinite(a.duration) ? Math.round(a.duration) : 0;
+    const a = audio();
+    // No song loaded yet: wait, and look the lyrics up when it starts (loadedmetadata calls us again).
+    if (!a || !a.getAttribute('src')) { lyr.key = ''; return; }
+    // The song length picks the right version of the lyrics, so wait for it if the song is still loading.
+    if (a && a.getAttribute('src') && !(isFinite(a.duration) && a.duration > 0)) {
+      await new Promise((r) => { const done = () => { a.removeEventListener('loadedmetadata', done); r(); }; a.addEventListener('loadedmetadata', done); setTimeout(done, 6000); });
+      if (lyr.key !== k) return;
+    }
+    const dur = a && isFinite(a.duration) ? Math.round(a.duration) : 0;
     let d = { none: true };
     try {
       const q = new URLSearchParams({ title: t.title || '', artist: t.artist || '', album: t.album || '', duration: String(dur) });
@@ -230,8 +268,14 @@
     if (lyr.status === 'error') return `<div class="mpf-msg"><b>Lyrics could not load</b>Check your connection and try again.</div>`;
     if (lyr.status === 'none') { const t = queue()[cur()]; return `<div class="mpf-msg"><b>No lyrics found</b>${t && !t.artist ? 'This song has no artist name, so it is hard to find. ' : ''}You can also put lyrics inside the song file (LYRICS tag).</div>`; }
     if (lyr.plain) return `<div class="mpf-plain">${esc(lyr.plain)}</div>`;
-    return lyr.lines.map((l, i) => `<button class="mpf-ly ${l.text ? '' : 'gap'}" data-mp-ly="${i}">${l.text ? `<span>${esc(l.text)}</span>` : '<span class="mpf-dots" aria-label="Music break"><i></i><i></i><i></i></span>'}</button>`).join('');
+    return lyr.lines.map((l, i) => `<button class="mpf-ly ${l.text ? '' : 'gap'}" data-mp-ly="${i}">${l.text ? l.words.map((w) => `<span class="w">${esc(w.w)}</span>`).join(' ') : '<span class="mpf-dots" aria-label="Music break"><i></i><i></i><i></i></span>'}</button>`).join('');
   }
+  function syncHtml() {
+    if (!lyr.lines.length) return '';
+    const d = lyr.delay, label = d === 0 ? 'On time' : (d > 0 ? '+' : '') + d.toFixed(1) + 's';
+    return `<span>Lyrics timing</span><button class="mpf-sb" data-mpf="earlier" aria-label="Show lyrics earlier">−</button><b aria-live="polite">${label}</b><button class="mpf-sb" data-mpf="later" aria-label="Show lyrics later">+</button>`;
+  }
+  function paintSync() { const el = document.getElementById('mpfSync'); if (el) el.innerHTML = syncHtml(); }
   function sideHtml() {
     const t = queue()[cur()] || {}, a = audio(), u = coverOf(t), on = playing();
     const dur = a && isFinite(a.duration) ? a.duration : 0;
@@ -239,6 +283,7 @@
         <div class="mpf-meta"><b>${esc(t.title || 'No song')}</b><small>${esc(t.artist || 'Unknown artist')}${t.album ? ' — ' + esc(t.album) : ''}</small></div></div>
       <div class="mpf-foot"><div class="mpf-seek"><input type="range" id="mpfSeek" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(a ? a.currentTime : 0)}" aria-label="Seek"><div class="mpf-time"><span id="mpfCur">${fmt(a ? a.currentTime : 0)}</span><span id="mpfLeft">-${fmt(Math.max(0, dur - (a ? a.currentTime : 0)))}</span></div></div>
         <div class="mpf-ctrls"><button class="mpf-b small ${typeof flacShuffle !== 'undefined' && flacShuffle ? 'on' : ''}" data-mpf="shuffle" aria-label="Shuffle">${I.shuf}</button><button class="mpf-b" data-mpf="prev" aria-label="Previous">${I.prev}</button><button class="mpf-b big" data-mpf="toggle" aria-label="${on ? 'Pause' : 'Play'}">${on ? I.pause : I.play}</button><button class="mpf-b" data-mpf="next" aria-label="Next">${I.next}</button><button class="mpf-b small ${typeof flacRepeat !== 'undefined' && flacRepeat ? 'on' : ''}" data-mpf="repeat" aria-label="Repeat">${I.rep}</button></div>
+        <div class="mpf-sync" id="mpfSync">${syncHtml()}</div>
         <div class="mpf-vol">${I.vol}<input type="range" id="mpfVol" min="0" max="100" value="${Math.round((a ? a.volume : 1) * 100)}" aria-label="Volume"></div></div>`;
   }
   // Background colours come from the cover: four soft blobs that drift slowly.
@@ -269,7 +314,7 @@
   function paintLyrics() {
     const f = full(); if (!f) return;
     const box = f.querySelector('.mpf-lyr');
-    box.className = 'mpf-lyr' + (lyr.plain ? ' is-plain' : ''); box.innerHTML = lyrBodyHtml(); box.scrollTop = 0;
+    box.className = 'mpf-lyr' + (lyr.plain ? ' is-plain' : ''); box.innerHTML = lyrBodyHtml(); box.scrollTop = 0; paintSync();
     lyr.active = -2; syncLyrics(true);
   }
   function openFull() {
@@ -301,9 +346,12 @@
   function syncLyrics(jump) {
     if (!lyr.open || !lyr.lines.length) return;
     const a = audio(), sc = document.getElementById('mpfLyr'); if (!a || !sc) return;
-    const now = a.currentTime + 0.15, L = lyr.lines;
+    const now = a.currentTime + 0.08 - lyr.delay, L = lyr.lines;
     let i = -1; for (let k = 0; k < L.length && L[k].t <= now; k++) i = k;
-    if (i >= 0) { const end = i + 1 < L.length ? L[i + 1].t : L[i].t + 5, el = sc.children[i]; if (el) el.style.setProperty('--p', Math.min(1, Math.max(0, (now - L[i].t) / Math.max(0.4, (end - L[i].t) * 0.85))).toFixed(3)); }
+    if (i >= 0 && L[i].words && sc.children[i]) {
+      const ws = sc.children[i].querySelectorAll('.w');
+      L[i].words.forEach((w, k) => { const el = ws[k]; if (!el) return; const p = Math.min(1, Math.max(0, (now - w.t) / Math.max(0.12, w.e - w.t))); const r = Math.round(p * 100) / 100; if (el._p !== r) { el._p = r; el.style.setProperty('--p', r); el.classList.toggle('sung', r > 0); } });
+    }
     if (i === lyr.active && !jump) return;
     lyr.active = i;
     [...sc.children].forEach((el, k) => { el.classList.toggle('on', k === i); el.classList.toggle('past', k < i); const d = Math.abs(k - Math.max(i, 0)); el.style.setProperty('--bl', k === i ? '0px' : Math.min(d, 4) * 0.55 + 'px'); });
@@ -319,6 +367,7 @@
     const b = e.target.closest('[data-mpf]'); if (!b) return;
     const k = b.dataset.mpf;
     if (k === 'close') return closeFull();
+    if (k === 'earlier' || k === 'later') { lyr.delay = Math.round((lyr.delay + (k === 'later' ? 0.5 : -0.5)) * 10) / 10; lyr.delay = Math.max(-10, Math.min(10, lyr.delay)); saveDelay(lyr.key, lyr.delay); paintSync(); lyr.holdUntil = 0; syncLyrics(true); return; }
     if (k === 'toggle') toggleFlacPlay();
     else if (k === 'next') nextFlacTrack();
     else if (k === 'prev') prevFlacTrack();

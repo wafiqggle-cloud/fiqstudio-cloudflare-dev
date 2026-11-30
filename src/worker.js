@@ -542,7 +542,7 @@ async function musicRoute(request, env, path, method, url) {
     const norm = (v) => v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
     const cacheKey = new Request(`https://music-art.fiqstudio.internal/${encodeURIComponent(norm(artist))}/${encodeURIComponent(norm(title))}`);
     const hit = await caches.default.match(cacheKey);
-    if (hit) return hit;
+    if (hit) { const h = new Response(hit.body, hit); h.headers.set("cache-control", (hit.headers.get("cache-control") || "").replace("public", "private")); return h; }
     let res = json({ ok: false, error: "No artwork found" }, 404, { "cache-control": "private, max-age=86400" });
     try {
       const q = new URL("https://itunes.apple.com/search");
@@ -560,12 +560,13 @@ async function musicRoute(request, env, path, method, url) {
         }
       }
     } catch (e) {}
-    if (res.ok) await caches.default.put(cacheKey, res.clone());
+    if (res.ok) { const copy = new Response(res.clone().body, res); copy.headers.set("cache-control", "public, max-age=604800"); await caches.default.put(cacheKey, copy); }
     return res;
   }
 
   // Lyrics from LRCLIB (free, no key). Timed lyrics when available, plain text otherwise.
-  // With no artist, a search result is only used when its length matches the song within 3 seconds.
+  // A result is only used when its length matches the song within 3 seconds (when we know the length),
+  // so lyrics timed for a live, remix or sped-up version never play against the album version.
   if (path === "/api/music/lyrics") {
     const clean = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 150);
     const title = clean(url.searchParams.get("title")), artist = clean(url.searchParams.get("artist")), album = clean(url.searchParams.get("album"));
@@ -574,7 +575,7 @@ async function musicRoute(request, env, path, method, url) {
     const norm = (v) => v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
     const cacheKey = new Request(`https://music-lyrics.fiqstudio.internal/${encodeURIComponent(norm(artist))}/${encodeURIComponent(norm(title))}/${duration}`);
     const hit = await caches.default.match(cacheKey);
-    if (hit) return hit;
+    if (hit) { const h = new Response(hit.body, hit); h.headers.set("cache-control", (hit.headers.get("cache-control") || "").replace("public", "private")); return h; }
     const LRC = "https://lrclib.net/api";
     const opts = { headers: { "user-agent": "FiqStudio Hub (personal music player)" }, signal: AbortSignal.timeout(9000) };
     const shape = (r) => ({ ok: true, title: r.trackName || title, artist: r.artistName || artist, instrumental: !!r.instrumental, synced: r.syncedLyrics || "", plain: r.plainLyrics || "" });
@@ -585,7 +586,7 @@ async function musicRoute(request, env, path, method, url) {
         if (album) q.set("album_name", album);
         if (duration) q.set("duration", String(duration));
         const r = await fetch(`${LRC}/get?${q}`, opts);
-        if (r.ok) { const d = await r.json(); if (d && (d.syncedLyrics || d.plainLyrics || d.instrumental)) out = shape(d); }
+        if (r.ok) { const d = await r.json(); if (d && (d.syncedLyrics || d.plainLyrics || d.instrumental) && (!duration || !d.duration || Math.abs(d.duration - duration) <= 3)) out = shape(d); }
       }
       if (!out) {
         const q = new URLSearchParams({ track_name: title });
@@ -593,16 +594,21 @@ async function musicRoute(request, env, path, method, url) {
         const r = await fetch(`${LRC}/search?${q}`, opts);
         const list = r.ok ? await r.json() : [];
         const t = norm(title), a = norm(artist);
-        const fit = (Array.isArray(list) ? list : []).filter((x) => (x.syncedLyrics || x.plainLyrics) && norm(x.trackName || "") === t &&
-          (a ? norm(x.artistName || "").includes(a) || a.includes(norm(x.artistName || "_")) : duration && Math.abs((x.duration || 0) - duration) <= 3));
-        fit.sort((x, y) => (y.syncedLyrics ? 1 : 0) - (x.syncedLyrics ? 1 : 0) || Math.abs((x.duration || 0) - duration) - Math.abs((y.duration || 0) - duration));
+        const near = (x) => !duration || Math.abs((x.duration || 0) - duration) <= 3;
+        const fit = (Array.isArray(list) ? list : []).filter((x) => (x.syncedLyrics || x.plainLyrics) && norm(x.trackName || "") === t && near(x) &&
+          (a ? norm(x.artistName || "").includes(a) || a.includes(norm(x.artistName || "_")) : !!duration));
+        // Closest length first (timing depends on it), then timed lyrics over plain text.
+        fit.sort((x, y) => Math.round(Math.abs((x.duration || 0) - duration)) - Math.round(Math.abs((y.duration || 0) - duration)) || (y.syncedLyrics ? 1 : 0) - (x.syncedLyrics ? 1 : 0));
         if (fit[0]) out = shape(fit[0]);
       }
     } catch (e) {
       return json({ ok: false, error: "Lyrics service is not available right now" }, 502);
     }
     const res = out ? json(out, 200, { "cache-control": "private, max-age=604800" }) : json({ ok: false, error: "No lyrics found" }, 404, { "cache-control": "private, max-age=86400" });
-    await caches.default.put(cacheKey, res.clone());
+    // The edge cache skips "private" responses, so store a copy marked for the edge only.
+    const copy = new Response(res.clone().body, res);
+    copy.headers.set("cache-control", out ? "public, max-age=604800" : "public, max-age=86400");
+    await caches.default.put(cacheKey, copy);
     return res;
   }
   return null;
