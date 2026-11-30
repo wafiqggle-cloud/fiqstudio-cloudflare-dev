@@ -923,7 +923,11 @@
     @keyframes fiqRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @keyframes fiqMsgIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .fiq-online, .fiq-msg, .fiq-sugg, .fiq-welcome, .fiq-ava.is-busy { animation: none !important; } }
-  </style>
+  
+    ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+    ::view-transition-new(root){z-index:2}
+    .theme-fade,.theme-fade *,.theme-fade *::before,.theme-fade *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
+    </style>
 </head>
 <body class="text-slate-900 dark:text-zinc-100 antialiased min-h-screen overflow-x-clip transition-colors duration-200">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -4492,7 +4496,23 @@
 
     // Listeners
     document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-    document.getElementById('themeToggleBtn').addEventListener('click', () => { state.darkMode = !state.darkMode; saveState(); renderAll(); });
+    // Theme switch with motion: the new theme grows as a circle from the button (View Transitions),
+    // with a short colour fade where that API is missing. Reduced motion switches at once.
+    function themeSwap(btn, apply){
+      const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (rm) { apply(); return; }
+      const r = btn ? btn.getBoundingClientRect() : { left: innerWidth / 2, top: 0, width: 0, height: 0 };
+      const x = r.left + r.width / 2, y = r.top + r.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      if (document.startViewTransition) {
+        const vt = document.startViewTransition(apply);
+        vt.ready.then(() => document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
+          { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+        return;
+      }
+      const h = document.documentElement; h.classList.add('theme-fade'); apply(); setTimeout(() => h.classList.remove('theme-fade'), 450);
+    }
+    document.getElementById('themeToggleBtn').addEventListener('click', (e) => themeSwap(e.currentTarget, () => { state.darkMode = !state.darkMode; saveState(); renderAll(); }));
     document.getElementById('hubRefreshStatusBtn').addEventListener('click', () => { pullLiveLogs(true); checkWebHealth(true); });
     document.getElementById('hubEmptyOpenSettingsBtn').addEventListener('click', () => setView('settings'));
 
