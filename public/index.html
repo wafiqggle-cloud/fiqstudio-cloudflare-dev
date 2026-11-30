@@ -2153,6 +2153,7 @@
           if (meta.artist && track.artist !== meta.artist) { track.artist = meta.artist; changed = true; }
           if (meta.album && track.album !== meta.album) { track.album = meta.album; changed = true; }
           if (meta.coverUrl) { track.coverUrl = meta.coverUrl; changed = true; }
+          if (meta.lyrics && !track.lyrics) { track.lyrics = meta.lyrics; changed = true; }
           // Last resort: no picture in the file or folder, so look the song up online by its tags.
           if (!track.coverUrl && track.artist && track.title) {
             const online = await fetchOnlineCover(track.title, track.artist);
@@ -2329,7 +2330,7 @@
 
     // Extract embedded album cover + title/artist/album from FLAC (VORBIS_COMMENT + PICTURE) or MP3 (ID3v2)
     async function extractAudioMetadata(file) {
-      const meta = { title: '', artist: '', album: '', coverUrl: '' };
+      const meta = { title: '', artist: '', album: '', coverUrl: '', lyrics: '' };
       try {
         const sliceSize = Math.min(file.size, 12 * 1024 * 1024);
         const buf = await file.slice(0, sliceSize).arrayBuffer();
@@ -2370,6 +2371,7 @@
                       if (k === 'TITLE' && v) meta.title = v;
                       if (k === 'ARTIST' && v) meta.artist = v;
                       if (k === 'ALBUM' && v) meta.album = v;
+                      if ((k === 'LYRICS' || k === 'UNSYNCEDLYRICS' || k === 'SYNCEDLYRICS') && v && !meta.lyrics) meta.lyrics = v;
                     }
                   }
                 }
@@ -6259,7 +6261,8 @@
   <script src="hub-tasks.js?v=3"></script>
   <script src="hub-prayer.js?v=2"></script>
   <script src="hub-spm.js?v=2"></script>
-  <script src="hub-music.js?v=2"></script>
+  <script src="hub-music.js?v=3"></script>
+  <script src="hub-nowplaying.js?v=1"></script>
   <script src="hub-f1.js?v=4"></script>
   <script src="motion.js?v=1"></script>
 </body>
