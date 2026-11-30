@@ -154,11 +154,17 @@
     const l = $('#mpList'); if (l) { l.innerHTML = listHtml(); l.querySelectorAll('.mp-row').forEach((r) => (r.style.animation = 'none')); }
   }
   // Folder covers come from Drive once per album, then stay cached in the Hub.
-  let covering = false;
+  let covering = false; const tried = new Set();
   async function loadCovers() {
     if (covering || typeof fetchDriveCoverById !== 'function') return; covering = true;
     const ids = [...new Set(queue().map((t) => t.folderCoverId).filter((id) => id && !(gdriveCoverCache || {})[id]))].slice(0, 12);
     for (const id of ids) { try { await fetchDriveCoverById(id); } catch (e) {} }
+    // Songs with art inside the file (no folder image): read their tags in the background, one by one.
+    if (typeof prefetchTrackArtwork === 'function') {
+      const todo = queue().map((t, i) => ({ t, i })).filter(({ t }) => t.source === 'gdrive' && !coverOf(t) && !tried.has(t.driveId)).slice(0, 40);
+      for (const { t, i } of todo) { tried.add(t.driveId); try { await prefetchTrackArtwork(i); } catch (e) {} }
+      if (todo.some(({ t }) => coverOf(t))) ids.push('art');
+    }
     covering = false; if (ids.length) { const el = $('#musicPage'); if (el && el.offsetParent) { el.className = 'mp-still'; render(false); } }
   }
 
@@ -199,5 +205,5 @@
   }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-view="music"]')) setTimeout(() => { wireAudio(); render(true); }, 30); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireAudio); else wireAudio();
-  window.FiqMusicPage = { render };
+  window.FiqMusicPage = { render, refresh };
 })();
