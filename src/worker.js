@@ -532,6 +532,37 @@ async function musicRoute(request, env, path, method, url) {
     }
     return new Response(method === "HEAD" ? null : up.body, { status: up.status, headers: out });
   }
+
+  // Cover art fallback for songs with no picture in the file or folder: look up the song on the
+  // iTunes Search API (no key) and return the artwork image itself, cached at the edge for a week.
+  if (path === "/api/music/art") {
+    const clean = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const title = clean(url.searchParams.get("title")), artist = clean(url.searchParams.get("artist"));
+    if (!title || !artist) return json({ ok: false, error: "title and artist required" }, 400);
+    const norm = (v) => v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
+    const cacheKey = new Request(`https://music-art.fiqstudio.internal/${encodeURIComponent(norm(artist))}/${encodeURIComponent(norm(title))}`);
+    const hit = await caches.default.match(cacheKey);
+    if (hit) return hit;
+    let res = json({ ok: false, error: "No artwork found" }, 404, { "cache-control": "private, max-age=86400" });
+    try {
+      const q = new URL("https://itunes.apple.com/search");
+      q.searchParams.set("term", `${artist} ${title}`); q.searchParams.set("media", "music"); q.searchParams.set("entity", "song"); q.searchParams.set("limit", "10");
+      const sr = await fetch(q, { signal: AbortSignal.timeout(8000) });
+      const data = sr.ok ? await sr.json() : { results: [] };
+      const t = norm(title), a = norm(artist);
+      // Only accept a result whose song title and artist both match, so we never show the wrong cover.
+      const pick = (data.results || []).find((r) => r.artworkUrl100 && norm(r.trackName || "").includes(t) && (norm(r.artistName || "").includes(a) || a.includes(norm(r.artistName || "_"))));
+      if (pick) {
+        const img = await fetch(pick.artworkUrl100.replace(/\/\d+x\d+bb\./, "/600x600bb."), { signal: AbortSignal.timeout(8000) });
+        const type = img.headers.get("content-type") || "";
+        if (img.ok && type.startsWith("image/")) {
+          res = new Response(img.body, { headers: { "content-type": type, "cache-control": "private, max-age=604800", "x-content-type-options": "nosniff" } });
+        }
+      }
+    } catch (e) {}
+    if (res.ok) await caches.default.put(cacheKey, res.clone());
+    return res;
+  }
   return null;
 }
 

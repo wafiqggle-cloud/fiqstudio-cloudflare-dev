@@ -2153,6 +2153,11 @@
           if (meta.artist && track.artist !== meta.artist) { track.artist = meta.artist; changed = true; }
           if (meta.album && track.album !== meta.album) { track.album = meta.album; changed = true; }
           if (meta.coverUrl) { track.coverUrl = meta.coverUrl; changed = true; }
+          // Last resort: no picture in the file or folder, so look the song up online by its tags.
+          if (!track.coverUrl && track.artist && track.title) {
+            const online = await fetchOnlineCover(track.title, track.artist);
+            if (online) { track.coverUrl = online; changed = true; }
+          }
           if (changed) {
             saveGdriveTrackCache();
             renderMusicPlayer();
@@ -2161,6 +2166,15 @@
           }
         }
       } catch (e) {}
+    }
+
+    async function fetchOnlineCover(title, artist) {
+      try {
+        const r = await fetch('/api/music/art?title=' + encodeURIComponent(title) + '&artist=' + encodeURIComponent(artist), { credentials: 'same-origin' });
+        const type = r.headers.get('content-type') || '';
+        if (!r.ok || !type.startsWith('image/')) return '';
+        return URL.createObjectURL(await r.blob());
+      } catch (e) { return ''; }
     }
 
     // Byte offset where a FLAC file's metadata blocks end (0 if not FLAC or unknown).
