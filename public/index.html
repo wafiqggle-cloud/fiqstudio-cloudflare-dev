@@ -923,7 +923,11 @@
     @keyframes fiqRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @keyframes fiqMsgIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .fiq-online, .fiq-msg, .fiq-sugg, .fiq-welcome, .fiq-ava.is-busy { animation: none !important; } }
-  </style>
+  
+    ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+    ::view-transition-new(root){z-index:2}
+    .theme-fade,.theme-fade *,.theme-fade *::before,.theme-fade *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
+    </style>
 </head>
 <body class="text-slate-900 dark:text-zinc-100 antialiased min-h-screen overflow-x-clip transition-colors duration-200">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -988,6 +992,10 @@
         <button type="button" data-view="websites" class="nav-btn relative z-10 h-8 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer tap-pop transition-colors">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
           <span>Websites</span>
+        </button>
+        <button type="button" data-view="music" class="nav-btn relative z-10 h-8 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer tap-pop transition-colors">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+          <span>Music</span>
         </button>
         <button type="button" data-view="f1" class="nav-btn relative z-10 h-8 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer tap-pop transition-colors">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V4m0 0h13l-2 4 2 4H4"/></svg>
@@ -1146,6 +1154,13 @@
     <!-- ================================================================== -->
     <!-- TAB 4: SETTINGS (Customize Hub Dashboard, Web & Appearance)        -->
     <!-- ================================================================== -->
+    <!-- ================================================================== -->
+    <!-- TAB: MUSIC (song picker for the Drive library; hub-music.js)        -->
+    <!-- ================================================================== -->
+    <section id="view-music" class="view-section hidden">
+      <div id="musicPage"></div>
+    </section>
+
     <!-- ================================================================== -->
     <!-- TAB: F1 (live tracker, season, news; Driver Cam opens in its own tab) -->
     <!-- ================================================================== -->
@@ -1452,7 +1467,7 @@
   </main>
 
   <!-- FLOATING MOBILE BOTTOM GLASS DOCK -->
-  <nav id="mobileNavTrack" class="md:hidden fixed bottom-3 left-3 right-3 z-40 glass-dock rounded-full p-1.5 grid grid-cols-4 items-center" aria-label="Mobile navigation">
+  <nav id="mobileNavTrack" class="md:hidden fixed bottom-3 left-3 right-3 z-40 glass-dock rounded-full p-1.5 grid grid-cols-5 items-center" aria-label="Mobile navigation">
     <div id="mobileNavSlider" class="nav-pill-slider absolute top-1.5 bottom-1.5 left-0 rounded-full bg-[#B8431B] shadow-md  pointer-events-none" style="width:0;opacity:0;"></div>
     <button type="button" data-view="hub" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
       <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
@@ -1461,6 +1476,10 @@
     <button type="button" data-view="websites" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
       <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
       <span>Websites</span>
+    </button>
+    <button type="button" data-view="music" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
+      <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+      <span>Music</span>
     </button>
     <button type="button" data-view="f1" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
       <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V4m0 0h13l-2 4 2 4H4"/></svg>
@@ -2237,6 +2256,7 @@
         renderMusicPlayer();
         renderSettingsMusic();
         if (activeView === 'hub') renderHub();
+        if (activeView === 'music' && window.FiqMusicPage) window.FiqMusicPage.render(false);
         showToast(`Synced ${driveTracks.length} track${driveTracks.length > 1 ? 's' : ''} from Google Drive`);
 
         // Immediately load album cover & tags for the first track so Hub Vinyl Player shows real artwork right away
@@ -4492,7 +4512,23 @@
 
     // Listeners
     document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-    document.getElementById('themeToggleBtn').addEventListener('click', () => { state.darkMode = !state.darkMode; saveState(); renderAll(); });
+    // Theme switch with motion: the new theme grows as a circle from the button (View Transitions),
+    // with a short colour fade where that API is missing. Reduced motion switches at once.
+    function themeSwap(btn, apply){
+      const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (rm) { apply(); return; }
+      const r = btn ? btn.getBoundingClientRect() : { left: innerWidth / 2, top: 0, width: 0, height: 0 };
+      const x = r.left + r.width / 2, y = r.top + r.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      if (document.startViewTransition) {
+        const vt = document.startViewTransition(apply);
+        vt.ready.then(() => document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
+          { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+        return;
+      }
+      const h = document.documentElement; h.classList.add('theme-fade'); apply(); setTimeout(() => h.classList.remove('theme-fade'), 450);
+    }
+    document.getElementById('themeToggleBtn').addEventListener('click', (e) => themeSwap(e.currentTarget, () => { state.darkMode = !state.darkMode; saveState(); renderAll(); }));
     document.getElementById('hubRefreshStatusBtn').addEventListener('click', () => { pullLiveLogs(true); checkWebHealth(true); });
     document.getElementById('hubEmptyOpenSettingsBtn').addEventListener('click', () => setView('settings'));
 
@@ -6186,6 +6222,7 @@
   <script src="hub-tasks.js?v=3"></script>
   <script src="hub-prayer.js?v=2"></script>
   <script src="hub-spm.js?v=2"></script>
+  <script src="hub-music.js?v=1"></script>
   <script src="hub-f1.js?v=4"></script>
   <script src="motion.js?v=1"></script>
 </body>
