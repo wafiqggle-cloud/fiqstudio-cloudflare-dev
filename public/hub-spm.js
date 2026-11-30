@@ -46,27 +46,24 @@
 
   const css = document.createElement('style');
   css.textContent = `
-    .spm-subj{display:flex;align-items:center;gap:10px;padding:8px 10px}
-    .spm-days{flex:none;width:46px;text-align:center;border-radius:10px;padding:4px 0;background:rgba(184,67,27,.12);color:#9A3412}
+    .spm-subj{padding:6px 10px}
+    .spm-row{display:flex;align-items:center;gap:9px;min-width:0}
+    .spm-days{flex:none;min-width:34px;text-align:center;border-radius:8px;padding:3px 5px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(184,67,27,.12);color:#9A3412}
     .dark .spm-days{background:rgba(253,186,116,.12);color:#FDBA74}
-    .spm-days b{display:block;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums}
-    .spm-days small{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
     .spm-subj.is-next .spm-days{background:#B8431B;color:#fff}
-    .spm-subj.is-done{opacity:.45}
-    .spm-subj.is-done .spm-name{text-decoration:line-through}
-    .spm-name{font-size:13px;font-weight:700;color:#1C1917}
+    .spm-name{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:#1C1917;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .dark .spm-name{color:#F5EFE6}
-    .spm-when{font-size:11px;color:#57534E}
+    .spm-when{flex:none;font-size:11px;color:#57534E}
     .dark .spm-when{color:#C7B8AC}
     .spm-tp{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;list-style:none;padding:0}
     .spm-tp li{font-size:10px;line-height:1.3;padding:2px 7px;border-radius:99px;background:rgba(28,25,23,.06);color:#44403C}
     .dark .spm-tp li{background:rgba(245,239,230,.08);color:#D6C9BE}
-    .spm-subj{align-items:flex-start}
-    .spm-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:10.5px;font-weight:700;color:#B8431B}
-    .dark .spm-more summary{color:#FDBA74}
+    .spm-more summary{list-style:none;cursor:pointer}
     .spm-more summary::-webkit-details-marker{display:none}
-    .spm-more summary::after{content:'▾';transition:transform .2s}
-    .spm-more[open] summary::after{transform:rotate(180deg)}
+    .spm-tag{flex:none;font-size:10.5px;font-weight:700;color:#B8431B}
+    .dark .spm-tag{color:#FDBA74}
+    .spm-tag::after{content:'▾';display:inline-block;margin-left:2px;transition:transform .2s}
+    .spm-more[open] .spm-tag::after{transform:rotate(180deg)}
     .spm-tp li.spm-tf{background:#B8431B;color:#fff;font-weight:700}
   `;
   document.head.appendChild(css);
@@ -90,17 +87,18 @@
       if (!window.FiqBento) return;
       el = document.createElement('section');
       el.id = 'hubSpm';
-      el.className = 'px-4 py-3.5 flex flex-col gap-3';
+      el.className = 'px-4 py-3 flex flex-col gap-2';
       el.setAttribute('aria-labelledby', 'hubSpmTitle');
       el.innerHTML = `<div class="bento-head"><div class="bento-head-main"><span class="bento-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5V5a2 2 0 012-2h13v15H6.5A2.5 2.5 0 004 20.5 2.5 2.5 0 006.5 23H19M8 7h7M8 11h5"/></svg></span>
         <div class="min-w-0"><h2 id="hubSpmTitle" class="bento-title">SPM 2026</h2><p id="hubSpmSub" class="bento-sub"></p></div></div></div>
-        <div id="hubSpmNext"></div><div id="hubSpmList" class="flex flex-col gap-1.5"></div>
-        <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Sumber: Jadual SPM 2026 (LP) · DSKP KSSM. Semak dengan sekolah.</p>`;
+        <div id="hubSpmNext"></div><div id="hubSpmList" class="flex flex-col gap-1"></div>
+        <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Sumber: Jadual SPM 2026 (LP) · DSKP KSSM</p>`;
       window.FiqBento.add(el, { size: 'md', order: 25 });
     }
     const now = Date.now(), subs = subjects();
     const left = subs.filter((x) => x.e > now);
-    document.getElementById('hubSpmSub').textContent = left.length ? `Tinggal ${left.length} subjek · ${PAPERS.filter((p) => p.e > now).length} kertas` : 'SPM 2026 dah habis. Tahniah!';
+    const doneN = subs.length - left.length;
+    document.getElementById('hubSpmSub').textContent = left.length ? `Tinggal ${left.length} subjek${doneN ? ` · ${doneN} siap` : ''}` : 'SPM 2026 dah habis. Tahniah!';
     const next = PAPERS.find((p) => p.e > now);
     const nextEl = document.getElementById('hubSpmNext');
     if (next) {
@@ -108,12 +106,14 @@
       const ms = next.s - now, d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
       nextEl.innerHTML = `<div class="flex items-baseline justify-between gap-2 px-1"><span class="text-xs text-[#57534E] dark:text-[#C7B8AC]">${running ? 'Sedang berlangsung' : 'Seterusnya'}: <b class="text-[#1C1917] dark:text-[#F5EFE6]">${esc(next.subject)} ${esc(next.paper)}</b> · ${esc(time(next.s))}</span><span class="font-display text-lg font-bold tabular-nums text-[#B8431B] dark:text-[#FDBA74]">${running ? 'Sekarang' : d ? `${d}h ${h}j` : `${h}j ${String(m).padStart(2, '0')}m`}</span></div>`;
     } else nextEl.innerHTML = '';
-    document.getElementById('hubSpmList').innerHTML = subs.map((x) => {
-      const done = x.e <= now, isNext = next && next.subject === x.name, dd = daysTo(x.s);
-      const papers = x.papers.map((p) => `${esc(p.paper.replace(' (Objektif)', ''))} ${esc(time(p.s))}–${esc(time(p.e))}`).join(' · ');
-      return `<div class="spm-subj bento-stat ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''}">
-        <div class="spm-days">${done ? '<b>✓</b><small>siap</small>' : `<b>${dd <= 0 ? 'Hari' : dd}</b><small>${dd <= 0 ? 'ini' : 'hari'}</small>`}</div>
-        <div class="min-w-0"><p class="spm-name">${esc(x.name)}</p><p class="spm-when">${esc(day(x.s))} · ${isNext || done ? papers : x.papers.length + ' kertas'}</p>${!done && TOPICS[x.name] ? `<details class="spm-more" data-subj="${esc(x.name)}" ${OPEN.has(x.name) ? 'open' : ''}><summary>Topik T4 &amp; T5</summary>${['f4', 'f5'].map((f) => `<ul class="spm-tp" aria-label="Topik ${f === 'f4' ? 'Tingkatan 4' : 'Tingkatan 5'} ${esc(x.name)}"><li class="spm-tf">${f === 'f4' ? 'T4' : 'T5'}</li>${TOPICS[x.name][f].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`).join('')}</details>` : ''}</div></div>`;
+    // One short line per subject still to sit. Finished ones are only counted in the subtitle.
+    document.getElementById('hubSpmList').innerHTML = left.map((x) => {
+      const isNext = next && next.subject === x.name, dd = daysTo(x.s);
+      const tp = TOPICS[x.name];
+      const row = `<span class="spm-days">${dd <= 0 ? 'Hari ini' : dd + 'h'}</span><span class="spm-name">${esc(x.name)}</span><span class="spm-when">${esc(day(x.s))}</span>`;
+      return `<div class="spm-subj bento-stat ${isNext ? 'is-next' : ''}">${tp
+        ? `<details class="spm-more" data-subj="${esc(x.name)}" ${OPEN.has(x.name) ? 'open' : ''}><summary class="spm-row" aria-label="${esc(x.name)}, ${esc(day(x.s))}. Tunjuk topik T4 dan T5">${row}<span class="spm-tag">Topik</span></summary>${['f4', 'f5'].map((f) => `<ul class="spm-tp" aria-label="Topik ${f === 'f4' ? 'Tingkatan 4' : 'Tingkatan 5'} ${esc(x.name)}"><li class="spm-tf">${f === 'f4' ? 'T4' : 'T5'}</li>${tp[f].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`).join('')}</details>`
+        : `<div class="spm-row">${row}</div>`}</div>`;
     }).join('');
   }
 
