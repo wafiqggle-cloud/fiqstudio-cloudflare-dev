@@ -62,6 +62,8 @@
       margin: 0;
       padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
       overflow-x: clip;
+      /* Keep children's top margin inside the body, so a short page does not scroll by that margin. */
+      display: flow-root;
     }
     h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
 
@@ -558,6 +560,73 @@
     .hub-bento.is-stacked { grid-template-columns: minmax(0, 1fr) !important; }
     .hub-bento.is-stacked > .bento-tile { grid-column: 1 / -1 !important; grid-row: auto !important; }
     @media (prefers-reduced-motion: reduce) { .bento-tile, .bento-icon { transition: none; } .bento-tile:hover { transform: none; } .bento-tile:hover .bento-icon { transform: none; } }
+
+    /* ===== COMPACT BENTO =====
+       Desktop (>=1024px, tall enough): every card fits on one screen in 2 rows; long lists scroll inside their card.
+       Phone (<768px): cards show a short summary, two per row; tap a card to open its details full width. */
+    .hub-bento.is-compact { gap: .75rem; }
+    .hub-bento.is-compact > .bento-tile { position: relative; padding: .8rem .95rem !important; gap: .6rem !important; }
+    .hub-bento.is-compact #hubVinylDisc { width: 7.5rem; height: 7.5rem; }
+    .hub-bento.is-compact #hubVinylDisc > div { width: 3.75rem; height: 3.75rem; }
+    @media (min-width: 1024px) {
+      .hub-bento.is-fit { grid-template-rows: repeat(2, minmax(0, 1fr)); height: var(--hub-fit-h, auto); }
+      .hub-bento.is-fit > .bento-tile { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+      .hub-bento.is-fit #hubSpmList, .hub-bento.is-fit #hubTasksNext, .hub-bento.is-fit #hubActiveWebsitesList, .hub-bento.is-fit #hubDevicesList { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+      .hub-bento.is-fit #hubSpm > p:last-child { display: none; }
+      .hub-bento.is-fit #hubCard-music #musicPlayerContainer > div { flex-direction: column; gap: .9rem; }
+      .hub-bento.is-fit #hubPrayerTimes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hub-bento.is-fit #hubTasksStats { gap: .4rem; }
+      .hub-bento.is-fit #hubDevicesList { grid-template-columns: minmax(0, 1fr); align-content: start; }
+      .hub-bento.is-fit #hubCard-music { justify-content: center; }
+    }
+    @media (max-width: 767px) {
+      .hub-bento.is-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+      .hub-bento.is-compact > .bento-tile { grid-column: span 1 !important; padding: .7rem .8rem !important; gap: .45rem !important; }
+      .hub-bento.is-compact > #hubCard-music, .hub-bento.is-compact > #hubDevicesBar, .hub-bento.is-compact > .bento-tile.is-open, .hub-bento.is-compact > .bento-tile[data-bento-solo] { grid-column: 1 / -1 !important; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) [data-bento-detail] { display: none !important; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) [data-bento-summary] { display: block !important; }
+      .hub-bento.is-compact > .bento-tile.is-open [data-bento-summary] { display: none !important; }
+      .hub-bento.is-compact > .bento-tile[data-bento-expand] { cursor: pointer; }
+      .hub-bento.is-compact > .bento-tile[data-bento-expand]::after { content: ''; position: absolute; top: 1.05rem; right: .85rem; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .45; transition: transform .3s cubic-bezier(.34,1.56,.64,1); color: #57534E; }
+      .dark .hub-bento.is-compact > .bento-tile[data-bento-expand]::after { color: #C7B8AC; }
+      .hub-bento.is-compact > .bento-tile.is-open::after { transform: rotate(-135deg); top: 1.25rem; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) .bento-head, .hub-bento.is-compact > .bento-tile:not(.is-open) > div:first-child { padding-right: .9rem; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) .bento-icon { width: 1.75rem; height: 1.75rem; border-radius: .55rem; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) .bento-icon svg { width: .8rem; height: .8rem; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubPrayerNext, .hub-bento.is-compact > .bento-tile:not(.is-open) #hubSpmNext > div { flex-direction: column; align-items: flex-start; gap: 0; padding: 0; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubPrayerNext > span:first-child, .hub-bento.is-compact > .bento-tile:not(.is-open) #hubSpmNext span:first-child { font-size: 11px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats > :nth-child(1), .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats > :nth-child(4) { display: none; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats > * { padding: .3rem .5rem; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubPrayerNext > span:last-child, .hub-bento.is-compact > .bento-tile:not(.is-open) #hubSpmNext span:last-child { font-size: 1rem; line-height: 1.3; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) .bento-title, .hub-bento.is-compact > .bento-tile:not(.is-open) h2 { font-size: .8rem; }
+      .hub-bento.is-compact #hubCard-music #flacTimeCur, .hub-bento.is-compact #hubCard-music #flacTimeDur { display: none; }
+      .hub-bento.is-compact #hubCard-music #musicPlayerContainer p.font-display { font-size: .95rem; }
+      .hub-bento.is-compact #hubCard-music [data-flac-toggle] { width: 2.5rem; height: 2.5rem; }
+      .hub-bento.is-compact #hubCard-music [data-flac-prev], .hub-bento.is-compact #hubCard-music [data-flac-next] { width: 2rem; height: 2rem; }
+      .hub-bento.is-compact #hubCard-music [data-fav-idx] { width: 1.75rem; height: 1.75rem; }
+      .hub-bento.is-compact #hubDevicesBar .bento-icon { width: 1.75rem; height: 1.75rem; border-radius: .55rem; }
+      .hub-bento.is-compact #hubDevicesList > * { padding-top: .4rem; padding-bottom: .4rem; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats > * p:first-child { font-size: 9px; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) { gap: .35rem !important; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubPrayerNext > span:last-child, .hub-bento.is-compact > .bento-tile:not(.is-open) #hubSpmNext span:last-child { line-height: 1.15; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats > * p:last-child { font-size: .95rem; line-height: 1.2; }
+      .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-3 > * + * { margin-top: .35rem; }
+      .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-1 > * + * { margin-top: 0; }
+      /* The bottom bar is 12px from the edge and about 58px tall: leave just that much room under the Hub. */
+      #main-content:has(> #view-hub:not(.hidden)) { padding-bottom: 4.75rem; }
+      .hub-bento.is-compact > .bento-tile.is-open { animation: bentoOpen .35s cubic-bezier(.2,.8,.2,1); }
+      @keyframes bentoOpen { from { opacity: .6; transform: scale(.98); } to { opacity: 1; transform: none; } }
+      .hub-bento.is-compact #hubCard-music #musicPlayerContainer > div { flex-direction: row; align-items: center; gap: .8rem; }
+      .hub-bento.is-compact #hubCard-music #musicPlayerContainer > div > div:first-child { margin: 0; }
+      .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-3 > * + * { margin-top: .45rem; }
+      .hub-bento.is-compact #hubVinylDisc { width: 4.25rem; height: 4.25rem; }
+      .hub-bento.is-compact #hubVinylDisc > div { width: 2.1rem; height: 2.1rem; }
+      .hub-bento.is-compact #hubCard-music [data-flac-shuffle], .hub-bento.is-compact #hubCard-music [data-flac-repeat] { display: none; }
+      .hub-bento.is-compact #hubDevicesList { gap: .4rem; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) { .hub-bento.is-compact #hubPrayerTimes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) { .hub-bento.is-compact > .bento-tile.is-open { animation: none; } }
 
     /* ===== FIQSTUDIO INTRO SPLASH (one-shot, honors reduced motion) ===== */
     #fiqIntroSplash {
@@ -1080,7 +1149,7 @@
             <span class="bento-icon" aria-hidden="true">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
             </span>
-            <h2 id="hubWebsitesHeading" class="bento-title">Web</h2>
+            <div class="min-w-0"><h2 id="hubWebsitesHeading" class="bento-title">Web</h2><p id="hubWebSummary" class="bento-sub"></p></div>
           </div>
           <button type="button" id="hubRefreshStatusBtn" class="text-[11px] font-semibold text-[#C85A32] dark:text-orange-400 hover:underline cursor-pointer tap-pop shrink-0">Refresh Status</button>
         </div>
@@ -1747,7 +1816,7 @@
             state = d.data;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             renderAll();
-            if (SERVER_PROXY && flacQueue.length === 0 && extractDriveFolderId(state.settings.googleDrive.folderId)) {
+            if (SERVER_PROXY && extractDriveFolderId(state.settings.googleDrive.folderId)) {
               syncGoogleDriveFolder(true);
             }
           } else {
@@ -1947,9 +2016,43 @@
         const grid = this.grid();
         if (!grid) return;
         const tiles = [...grid.children].filter(t => t.classList.contains('bento-tile'));
-        tiles.forEach(t => t.removeAttribute('data-stretch'));
+        tiles.forEach(t => { t.removeAttribute('data-stretch'); t.removeAttribute('data-bento-solo'); t.style.gridColumn = ''; t.style.gridRow = ''; });
         const shown = tiles.filter(t => !t.classList.contains('hidden') && !t.hidden)
           .sort((a, b) => (+a.style.order || 0) - (+b.style.order || 0));
+        const stacked = grid.classList.contains('is-stacked');
+        grid.classList.toggle('is-compact', !stacked);
+        this.markDetails();
+        // Desktop: everything on one screen, 2 rows, widths by how much each card needs.
+        const fit = !stacked && innerWidth >= 1024 && innerHeight >= 600 && shown.length >= 2 && shown.length <= 6;
+        grid.classList.toggle('is-fit', fit);
+        if (fit) {
+          const PREF = ['hubCard-music', 'hubPrayerCard', 'hubTasksCard', 'hubSpm', 'hubCard-websites', 'hubDevicesBar'];
+          const W = { 'hubCard-music': 4, hubPrayerCard: 4, hubTasksCard: 4, hubSpm: 4, 'hubCard-websites': 4, hubDevicesBar: 4 };
+          const list = [...shown].sort((a, b) => { const x = PREF.indexOf(a.id), y = PREF.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+          const cut = Math.ceil(list.length / 2);
+          [list.slice(0, cut), list.slice(cut)].forEach((row, r) => {
+            const sum = row.reduce((n, t) => n + (W[t.id] || 4), 0);
+            let col = 1;
+            row.forEach((t, k) => {
+              const span = k === row.length - 1 ? 13 - col : Math.max(2, Math.round(((W[t.id] || 4) / sum) * 12));
+              t.style.gridColumn = `${col} / span ${span}`; t.style.gridRow = String(r + 1); col += span;
+            });
+          });
+          const top = grid.getBoundingClientRect().top + scrollY;
+          if (top > 0) {
+            let h = Math.max(520, Math.round(innerHeight - top - 18));
+            grid.style.setProperty('--hub-fit-h', h + 'px');
+            const over = document.documentElement.scrollHeight - innerHeight;
+            if (over > 0) grid.style.setProperty('--hub-fit-h', Math.max(520, h - over) + 'px');
+          }
+          return;
+        }
+        // Phone: an odd half-size card at the end takes the full row.
+        if (!stacked && innerWidth < 768) {
+          const halves = shown.filter(t => t.id !== 'hubCard-music' && t.id !== 'hubDevicesBar' && !t.classList.contains('is-open'));
+          if (halves.length % 2) halves[halves.length - 1].setAttribute('data-bento-solo', '');
+          return;
+        }
         const hasHero = shown.some(t => t.dataset.size === 'hero');
         const groups = { half: [], sm: [], md: [] };
         shown.forEach(t => { if (groups[t.dataset.size]) groups[t.dataset.size].push(t); });
@@ -1957,8 +2060,36 @@
         if (groups.sm.length % 3 === 1) groups.sm[groups.sm.length - 1].setAttribute('data-stretch', '');
         // Without a hero, md tiles sit two per row.
         if (!hasHero && groups.md.length % 2) groups.md[groups.md.length - 1].setAttribute('data-stretch', '');
+      },
+      // Phone summary mode: which parts of a card are details (shown when the card is opened).
+      markDetails() {
+        const D = {
+          hubPrayerCard: ['#hubPrayerTimes', '#hubPrayerAzan', '#hubPrayerLoc', '#hubPrayerPanel'],
+          hubSpm: ['#hubSpmList', ':scope > p:last-child'],
+          hubTasksCard: ['#hubTasksNext', '#hubTasksOpen'],
+          'hubCard-websites': ['#hubActiveWebsitesList', '#hubRefreshStatusBtn']
+        };
+        Object.entries(D).forEach(([id, sels]) => {
+          const t = document.getElementById(id); if (!t) return;
+          t.setAttribute('data-bento-expand', '');
+          sels.forEach(q => { try { t.querySelectorAll(q).forEach(el => el.setAttribute('data-bento-detail', '')); } catch (e) {} });
+        });
       }
     };
+    // Phone: tap a summary card to open it full width; tap again (or another card) to close.
+    document.addEventListener('click', (e) => {
+      if (innerWidth >= 768) return;
+      const t = e.target.closest('#hubCardsContainer.is-compact > .bento-tile[data-bento-expand]');
+      if (!t || (t.classList.contains('is-open') && e.target.closest('button, a, input, select, label, summary, details, [role="button"]'))) return;
+      if (!t.classList.contains('is-open') && e.target.closest('a[href]')) return;
+      const open = !t.classList.contains('is-open');
+      document.querySelectorAll('#hubCardsContainer > .bento-tile.is-open').forEach(x => { x.classList.remove('is-open'); x.removeAttribute('aria-expanded'); });
+      if (open) { t.classList.add('is-open'); t.setAttribute('aria-expanded', 'true'); }
+      window.FiqBento.layout();
+      if (open) setTimeout(() => t.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 40);
+    });
+    let bentoResizeT = 0;
+    addEventListener('resize', () => { clearTimeout(bentoResizeT); bentoResizeT = setTimeout(() => window.FiqBento.layout(), 120); });
 
     function parseMusicEmbed(rawUrl) {
       const urlStr = String(rawUrl || '').trim();
@@ -2179,7 +2310,9 @@
       return Array.isArray(data.files) ? data.files : [];
     }
 
+    let lastDriveSyncAt = 0, driveSyncBusy = false;
     async function syncGoogleDriveFolder(silent = false) {
+      if (driveSyncBusy) return;
       if (!hasDriveAuth()) {
         if (!silent) showToast('Drive music works on the Cloudflare Hub only');
         return;
@@ -2192,6 +2325,7 @@
       }
       const syncBtn = document.getElementById('gdriveSyncBtn');
       if (syncBtn) syncBtn.textContent = 'Syncing...';
+      driveSyncBusy = true;
       try {
         const rootItems = await listDriveFolderItems(rootFolderId);
         const isImg = (f) => /^image\//i.test(f.mimeType || '') || /\.(jpg|jpeg|png|webp)$/i.test(f.name || '');
@@ -2244,27 +2378,44 @@
         }
 
         if (driveTracks.length === 0) {
-          showToast('No audio files found in that Drive folder or its subfolders');
+          if (!silent) showToast('No audio files found in that Drive folder or its subfolders');
           return;
         }
 
-        // Replace previous Drive tracks cleanly while keeping any local files
+        // Merge with what we already have: keep songs that are still in Drive (with their covers, tags
+        // and lyrics), add new ones, drop removed ones. The song that is playing keeps playing.
         const audio = document.getElementById('flacAudioEl');
-        const keptLocal = [];
-        flacQueue.forEach(t => {
-          if (t.source === 'gdrive') {
-            if (t.url && t.url.startsWith('blob:')) { if (t.url && t.url.startsWith('blob:')) { try { URL.revokeObjectURL(t.url); } catch (e) {} } }
-            if (t.coverUrl && !Object.values(gdriveCoverCache).includes(t.coverUrl)) { try { URL.revokeObjectURL(t.coverUrl); } catch (e) {} }
-          } else {
-            keptLocal.push(t);
-          }
+        const playingId = flacQueue[flacIndex] && flacQueue[flacIndex].source === 'gdrive' ? flacQueue[flacIndex].driveId : null;
+        const oldById = new Map(flacQueue.filter(t => t.source === 'gdrive').map(t => [t.driveId, t]));
+        const keptLocal = flacQueue.filter(t => t.source !== 'gdrive');
+        const added = driveTracks.filter(t => !oldById.has(t.driveId)).length;
+        const removed = [...oldById.keys()].filter(id => !driveTracks.some(t => t.driveId === id)).length;
+        const merged = driveTracks.map(t => {
+          const old = oldById.get(t.driveId);
+          if (!old) return t;
+          // Folder or cover may have moved; tags read from the file win over names from Drive.
+          old.folderCoverId = t.folderCoverId;
+          if (!old.album) old.album = t.album;
+          return old;
         });
+        oldById.forEach((t, id) => {
+          if (!driveTracks.some(x => x.driveId === id) && t.coverUrl && t.coverUrl.startsWith('blob:') && !Object.values(gdriveCoverCache).includes(t.coverUrl)) { try { URL.revokeObjectURL(t.coverUrl); } catch (e) {} }
+        });
+        const changed = added || removed || merged.length !== oldById.size || merged.some((t, k) => (flacQueue.filter(x => x.source === 'gdrive')[k] || {}).driveId !== t.driveId);
+        lastDriveSyncAt = Date.now();
+        if (!changed) {
+          if (!silent) showToast(`Drive is up to date (${driveTracks.length} track${driveTracks.length > 1 ? 's' : ''})`);
+          return;
+        }
 
-        const wasEmpty = keptLocal.length === 0;
-        flacQueue = [...driveTracks, ...keptLocal];
-        if (wasEmpty) {
+        flacQueue = [...merged, ...keptLocal];
+        const stillThere = playingId ? flacQueue.findIndex(t => t.driveId === playingId) : -1;
+        if (stillThere >= 0) {
+          flacIndex = stillThere;
+        } else {
+          // The song that was loaded is gone from Drive (or nothing was loaded): start from the top.
           flacIndex = 0;
-          if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+          if (playingId && audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
         }
         state.musicMode = 'flac';
         saveState();
@@ -2273,7 +2424,10 @@
         renderSettingsMusic();
         if (activeView === 'hub') renderHub();
         if (activeView === 'music' && window.FiqMusicPage) window.FiqMusicPage.render(false);
-        showToast(`Synced ${driveTracks.length} track${driveTracks.length > 1 ? 's' : ''} from Google Drive`);
+        if (!silent || oldById.size) {
+          const bits = [added && `${added} new song${added > 1 ? 's' : ''}`, removed && `${removed} removed`].filter(Boolean).join(', ');
+          showToast(oldById.size && bits ? `Drive music: ${bits}` : `Synced ${driveTracks.length} track${driveTracks.length > 1 ? 's' : ''} from Google Drive`);
+        }
 
         // Immediately load album cover & tags for the first track so Hub Vinyl Player shows real artwork right away
         await prefetchTrackArtwork(flacIndex);
@@ -2282,6 +2436,7 @@
           ? 'Could not read the Drive folder. Share it as "Anyone with the link".'
           : 'Drive sync failed' + (err && err.code ? ` (HTTP ${err.code})` : ''));
       } finally {
+        driveSyncBusy = false;
         if (syncBtn) syncBtn.textContent = 'Sync Folder';
       }
     }
@@ -2909,6 +3064,12 @@
         ? state.websites.filter(w => w.status === 'Active' || w.status === 'Live')
         : state.websites;
 
+      const webSum = document.getElementById('hubWebSummary');
+      if (webSum) {
+        const kinds = shownSites.map(w => healthOf(w).kind);
+        const down = kinds.filter(k => k === 'down').length, slow = kinds.filter(k => k === 'slow').length;
+        webSum.textContent = !shownSites.length ? 'No sites yet' : down ? `${down} down · ${shownSites.length} site${shownSites.length > 1 ? 's' : ''}` : slow ? `${slow} slow · ${shownSites.length} sites` : `${shownSites.length} site${shownSites.length > 1 ? 's' : ''} · all OK`;
+      }
       document.getElementById('hubActiveWebsitesList').innerHTML = shownSites.length === 0
         ? `<p class="text-xs text-[#57534E] dark:text-[#C7B8AC] p-4 rounded-2xl border border-dashed border-orange-300/70 bg-white/25 text-center">No matching websites to show. Add or update one in Websites or Settings.</p>`
         : shownSites.map(w => {
@@ -5043,9 +5204,12 @@
     setInterval(() => { if (!document.hidden) checkWebHealth(false); }, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - webHealthAt > 60 * 1000) checkWebHealth(false); });
     if (getSmartDevicesCfg().workerUrl || getSmartDevicesCfg().haUrl || SERVER_PROXY) syncSmartDevices(true);
-    if (SERVER_PROXY && extractDriveFolderId(state.settings.googleDrive.folderId) && flacQueue.length === 0) {
-      syncGoogleDriveFolder(true);
-    }
+    // Music always follows the Drive folder: sync on load, every 5 minutes while the Hub is open,
+    // and when you come back to the Hub after 2 minutes away. Quiet unless songs were added or removed.
+    const autoDriveSync = () => { if (SERVER_PROXY && extractDriveFolderId(state.settings.googleDrive.folderId)) syncGoogleDriveFolder(true); };
+    autoDriveSync();
+    setInterval(() => { if (!document.hidden) autoDriveSync(); }, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastDriveSyncAt > 2 * 60 * 1000) autoDriveSync(); });
   
     // Clean Settings Category Sub-Tabs
     (function initSettingsSubTabs() {
