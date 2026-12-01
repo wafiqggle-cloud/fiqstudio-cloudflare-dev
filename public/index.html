@@ -617,8 +617,6 @@
       .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-1 > * + * { margin-top: 0; }
       /* The bottom bar is 12px from the edge and about 58px tall: leave just that much room under the Hub. */
       #main-content:has(> #view-hub:not(.hidden)) { padding-bottom: 4.75rem; }
-      .hub-bento.is-compact > .bento-tile.is-open { animation: bentoOpen .35s cubic-bezier(.2,.8,.2,1); }
-      @keyframes bentoOpen { from { opacity: .6; transform: scale(.98); } to { opacity: 1; transform: none; } }
       .hub-bento.is-compact #hubCard-music #musicPlayerContainer > div { flex-direction: row; align-items: center; gap: .8rem; }
       .hub-bento.is-compact #hubCard-music #musicPlayerContainer > div > div:first-child { margin: 0; }
       .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-3 > * + * { margin-top: .45rem; }
@@ -641,7 +639,11 @@
       #musicPlayerContainer .space-y-3 > * + * { margin-top: .35rem !important; }
     }
     @media (min-width: 768px) and (max-width: 1023px) { .hub-bento.is-compact #hubPrayerTimes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (prefers-reduced-motion: reduce) { .hub-bento.is-compact > .bento-tile.is-open { animation: none; } }
+    .hub-bento > .bento-tile.is-pressed { transform: scale(.975) !important; transition: transform .14s ease-out, box-shadow .14s; box-shadow: 0 6px 18px -14px rgba(184, 67, 27, .6); }
+    .hub-bento > .bento-tile { isolation: isolate; }
+    .bento-glow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; background: radial-gradient(220px circle at var(--press-x, 50%) var(--press-y, 50%), rgba(217, 119, 87, .22), transparent 65%); }
+    .dark .bento-glow { background: radial-gradient(220px circle at var(--press-x, 50%) var(--press-y, 50%), rgba(253, 186, 116, .16), transparent 65%); }
+    @media (prefers-reduced-motion: reduce) { .hub-bento > .bento-tile.is-pressed { transform: none !important; } }
 
     /* ===== FIQSTUDIO INTRO SPLASH (one-shot, honors reduced motion) ===== */
     #fiqIntroSplash {
@@ -2087,21 +2089,83 @@
         Object.entries(D).forEach(([id, sels]) => {
           const t = document.getElementById(id); if (!t) return;
           t.setAttribute('data-bento-expand', '');
+          if (innerWidth < 768) { t.setAttribute('role', 'button'); t.tabIndex = 0; if (!t.hasAttribute('aria-expanded')) t.setAttribute('aria-expanded', 'false'); }
+          else { t.removeAttribute('role'); t.removeAttribute('tabindex'); t.removeAttribute('aria-expanded'); }
           sels.forEach(q => { try { t.querySelectorAll(q).forEach(el => el.setAttribute('data-bento-detail', '')); } catch (e) {} });
         });
       }
     };
     // Phone: tap a summary card to open it full width; tap again (or another card) to close.
-    document.addEventListener('click', (e) => {
-      if (innerWidth >= 768) return;
-      const t = e.target.closest('#hubCardsContainer.is-compact > .bento-tile[data-bento-expand]');
-      if (!t || (t.classList.contains('is-open') && e.target.closest('button, a, input, select, label, summary, details, [role="button"]'))) return;
-      if (!t.classList.contains('is-open') && e.target.closest('a[href]')) return;
+    // Cards glide to their new places (FLIP) and the opened card's details fade in one by one.
+    const bentoCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const BENTO_EASE = 'cubic-bezier(.2,.8,.2,1)';
+    function bentoGlide(grid, change) {
+      const tiles = [...grid.children].filter(t => t.classList.contains('bento-tile') && t.offsetParent);
+      const first = new Map(tiles.map(t => [t, t.getBoundingClientRect()]));
+      change();
+      if (bentoCalm()) return;
+      tiles.forEach(t => {
+        const a = first.get(t), b = t.getBoundingClientRect();
+        if (!a || !b.width) return;
+        const dx = a.left - b.left, dy = a.top - b.top, dw = b.width - a.width, dh = b.height - a.height;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(dw) < 1 && Math.abs(dh) < 1) return;
+        // Move from the old place; a card that grew is revealed from its old size (no stretched text).
+        t.animate([
+          { transform: `translate(${dx}px, ${dy}px)`, clipPath: `inset(0 ${Math.max(0, dw)}px ${Math.max(0, dh)}px 0 round 1.25rem)` },
+          { transform: 'none', clipPath: 'inset(0 0 0 0 round 1.25rem)' }
+        ], { duration: 460, easing: BENTO_EASE });
+      });
+    }
+    function bentoRevealDetails(t) {
+      if (bentoCalm()) return;
+      let n = 0;
+      t.querySelectorAll('[data-bento-detail]').forEach(el => {
+        if (!el.offsetParent) return;
+        const kids = el.children.length > 1 && el.children.length < 12 && !/BUTTON|A/.test(el.tagName) ? [...el.children] : [el];
+        kids.forEach(k => k.animate([{ opacity: 0, transform: 'translateY(10px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'none' }],
+          { duration: 380, delay: 140 + (n++) * 45, easing: BENTO_EASE, fill: 'backwards' }));
+      });
+    }
+    function bentoToggle(t) {
       const open = !t.classList.contains('is-open');
-      document.querySelectorAll('#hubCardsContainer > .bento-tile.is-open').forEach(x => { x.classList.remove('is-open'); x.removeAttribute('aria-expanded'); });
-      if (open) { t.classList.add('is-open'); t.setAttribute('aria-expanded', 'true'); }
-      window.FiqBento.layout();
-      if (open) setTimeout(() => t.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 40);
+      bentoGlide(t.parentElement, () => {
+        document.querySelectorAll('#hubCardsContainer > .bento-tile.is-open').forEach(x => { x.classList.remove('is-open'); x.setAttribute('aria-expanded', 'false'); });
+        if (open) { t.classList.add('is-open'); t.setAttribute('aria-expanded', 'true'); }
+        window.FiqBento.layout();
+      });
+      if (open) { bentoRevealDetails(t); setTimeout(() => t.scrollIntoView({ block: 'nearest', behavior: bentoCalm() ? 'auto' : 'smooth' }), 480); }
+    }
+    // Taps are read from finger-down/up on the card itself, not "click": cards like Waktu Solat redraw
+    // their text every second, and a redraw between down and up would swallow the click.
+    const BENTO_INTERACTIVE = 'button, a, input, select, label, summary, details, [role="button"]:not(.bento-tile), .tap-pop';
+    let bentoPress = null;
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target.closest('#hubCardsContainer > .bento-tile');
+      if (!t || e.button > 0) { bentoPress = null; return; }
+      const onControl = e.target.closest(BENTO_INTERACTIVE);
+      bentoPress = onControl ? null : { t, x: e.clientX, y: e.clientY, at: Date.now() };
+      if (onControl || bentoCalm()) return;
+      // Press in a little with a soft light where the finger or mouse touched, spring back on release.
+      const r = t.getBoundingClientRect();
+      t.style.setProperty('--press-x', (e.clientX - r.left) + 'px'); t.style.setProperty('--press-y', (e.clientY - r.top) + 'px');
+      t.classList.add('is-pressed');
+      const glow = document.createElement('span'); glow.className = 'bento-glow'; glow.setAttribute('aria-hidden', 'true');
+      t.appendChild(glow);
+      glow.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)', offset: .35 }, { opacity: 0, transform: 'scale(1.15)' }], { duration: 700, easing: 'ease-out' }).onfinish = () => glow.remove();
+    });
+    const bentoRelease = () => document.querySelectorAll('#hubCardsContainer > .bento-tile.is-pressed').forEach(t => t.classList.remove('is-pressed'));
+    document.addEventListener('pointercancel', () => { bentoPress = null; bentoRelease(); });
+    document.addEventListener('pointerup', (e) => {
+      bentoRelease();
+      const p = bentoPress; bentoPress = null;
+      if (!p || innerWidth >= 768) return;
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12 || Date.now() - p.at > 700) return;
+      if (p.t.matches('#hubCardsContainer.is-compact > .bento-tile[data-bento-expand]')) bentoToggle(p.t);
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.key !== 'Enter' && e.key !== ' ') || innerWidth >= 768) return;
+      const t = e.target;
+      if (t && t.matches && t.matches('#hubCardsContainer.is-compact > .bento-tile[data-bento-expand]')) { e.preventDefault(); bentoToggle(t); }
     });
     let bentoResizeT = 0;
     addEventListener('resize', () => { clearTimeout(bentoResizeT); bentoResizeT = setTimeout(() => window.FiqBento.layout(), 120); });
