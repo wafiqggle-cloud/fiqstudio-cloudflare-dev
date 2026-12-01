@@ -571,7 +571,7 @@
     @media (min-width: 1024px) {
       .hub-bento.is-fit { grid-template-rows: repeat(2, minmax(0, 1fr)); height: var(--hub-fit-h, auto); }
       .hub-bento.is-fit > .bento-tile { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-      .hub-bento.is-fit #hubSpmList, .hub-bento.is-fit #hubTasksNext, .hub-bento.is-fit #hubActiveWebsitesList, .hub-bento.is-fit #hubDevicesList, .hub-bento.is-fit #hubPrayerTimes { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+      .hub-bento.is-fit #hubSpmList, .hub-bento.is-fit #hubTasksNext, .hub-bento.is-fit #hubActiveWebsitesList, .hub-bento.is-fit #hubDevicesList, .hub-bento.is-fit #hubPrayerTimes { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; align-content: start; }
       .hub-bento.is-fit #hubSpm > p:last-child { display: none; }
       .hub-bento.is-fit #hubCard-music #musicPlayerContainer > div { flex-direction: column; gap: .9rem; }
       .hub-bento.is-fit #hubPrayerTimes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
