@@ -19,11 +19,7 @@
  *   pm_used_passes (nonce, expires_at)               prevents reuse of owner passes
  *
  * Secret (Cloudflare dashboard): TASK_HANDOFF_SECRET, the same value as in the Hub Worker.
- *
- * AI Team (ai-team.js): Claude agents work on tasks assigned to them, every 15 minutes (cron)
- * and on "Run now". The owner enters the Anthropic API key on the AI Team page.
  */
-import { aiRoutes, processAiQueue } from "./ai-team.js";
 
 const COLLECTIONS = new Set(["clients", "projects", "tasks"]);
 const ROLES = ["manager", "staff", "viewer"];
@@ -58,7 +54,10 @@ async function ensureTables(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS pm_docs (collection TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (collection, id))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS pm_users (id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL, pass_hash TEXT NOT NULL, salt TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, failed INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS pm_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, role TEXT NOT NULL, name TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at TEXT NOT NULL)"),
-    env.DB.prepare("CREATE TABLE IF NOT EXISTS pm_used_passes (nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)")
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS pm_used_passes (nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)"),
+    // The AI team was removed: delete its stored (encrypted) Anthropic key and its work history.
+    env.DB.prepare("DROP TABLE IF EXISTS pm_ai_settings"),
+    env.DB.prepare("DROP TABLE IF EXISTS pm_ai_runs")
   ]);
   tablesReady = true;
 }
@@ -283,12 +282,7 @@ async function docs(request, env, url, path, user) {
 }
 
 export default {
-  async scheduled(event, env, ctx) {
-    if (!env.DB) return;
-    await ensureTables(env);
-    ctx.waitUntil(processAiQueue(env).catch(() => {}));
-  },
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const isApi = path.startsWith("/api/"), isAuth = path.startsWith("/auth/");
@@ -303,7 +297,6 @@ export default {
       if (path === "/api/me" && request.method === "GET") return json({ user: { ...user, roleLabel: ROLE_LABEL[user.role] } });
       if (path === "/api/users" || path.startsWith("/api/users/") || path === "/api/me/password") return await users(request, env, url, path, user);
       if (path.startsWith("/api/docs/")) return await docs(request, env, url, path, user);
-      if (path.startsWith("/api/ai/")) return await aiRoutes(request, env, path, user, ctx, json, readBody);
       return json({ error: "Not found" }, 404);
     } catch {
       return json({ error: "Server error. Try again in a moment" }, 500);
