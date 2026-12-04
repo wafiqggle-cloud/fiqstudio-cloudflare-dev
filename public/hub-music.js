@@ -49,7 +49,7 @@
   .mp-search{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--mp-surf);border:1px solid var(--mp-line)}
   .mp-search input{flex:1;background:transparent;border:0;outline:0;font-size:13px;color:var(--mp-ink)}
   .mp-search svg{width:16px;height:16px;fill:none;stroke:var(--mp-mute);stroke-width:2}
-  .mp-chip{padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;background:var(--mp-surf);border:1px solid var(--mp-line);color:var(--mp-ink);cursor:pointer;transition:transform .26s cubic-bezier(.34,1.56,.64,1),background-color .15s}
+  .mp-chip{padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;background:var(--mp-surf);border:1px solid var(--mp-line);color:var(--mp-ink);cursor:pointer;transition:transform .26s cubic-bezier(.34,1.56,.64,1),background-color .15s}.mp-heart{display:inline-flex;width:13px;height:13px;margin-right:5px;vertical-align:-2px}.mp-heart svg{width:100%;height:100%;fill:currentColor}
   .mp-chip:active{transform:scale(.94)}.mp-chip.on{background:var(--mp-acc);border-color:var(--mp-acc);color:#fff}
   .mp-h{font:700 15px 'Plus Jakarta Sans',Inter,sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
   .mp-h small{font:600 11px Inter,sans-serif;color:var(--mp-mute)}
@@ -71,7 +71,7 @@
   .mp-ti{min-width:0}.mp-ti b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mp-row.cur .mp-ti b{color:var(--mp-acc)}
   .mp-ti small{display:block;font-size:11.5px;color:var(--mp-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mp-fmt{font-size:10.5px;font-weight:700;color:var(--mp-mute);padding:2px 7px;border-radius:99px;border:1px solid var(--mp-line)}
+  .mp-fmt{font-size:11px;font-weight:700;color:var(--mp-mute);padding:2px 7px;border-radius:99px;border:1px solid var(--mp-line)}
   .mp-fav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--mp-mute);transition:transform .3s cubic-bezier(.34,1.56,.64,1),color .15s}
   .mp-fav:hover{transform:scale(1.15)}.mp-fav.on{color:#E0457B}.mp-fav.pop{animation:mpPop .45s cubic-bezier(.34,1.56,.64,1)}
   @keyframes mpPop{40%{transform:scale(1.45)}}
@@ -411,7 +411,7 @@
     el.className = fresh && !reduced() ? 'mp-in' : 'mp-still';
     el.innerHTML = heroHtml() +
       `<div class="mp-bar" style="--i:1"><label class="mp-search">${I.search}<input id="mpSearch" type="search" placeholder="Search songs, artists, albums" value="${esc(filter.q)}" autocomplete="off"></label>
-        <button class="mp-chip ${!filter.fav && !filter.album ? 'on' : ''}" data-mp="all">All ${queue().length}</button><button class="mp-chip ${filter.fav ? 'on' : ''}" data-mp="fav">♥ Favourites ${favN}</button><button class="mp-chip" data-mp="sync">Sync</button></div>` +
+        <button class="mp-chip ${!filter.fav && !filter.album ? 'on' : ''}" data-mp="all">All ${queue().length}</button><button class="mp-chip ${filter.fav ? 'on' : ''}" data-mp="fav"><span class="mp-heart" aria-hidden="true">${I.heart}</span>Favourites ${favN}</button><button class="mp-chip" data-mp="sync">Sync</button></div>` +
       (al.length > 1 ? `<section style="--i:2"><h3 class="mp-h">Albums <small>${al.length}</small></h3><div class="mp-albums">${al.map(([name, ts]) => `<button class="mp-album ${filter.album === name ? 'on' : ''}" data-mp-album="${esc(name)}">${art(ts[0], 'mp-acov')}<b>${esc(name)}</b><small>${ts.length} song${ts.length > 1 ? 's' : ''}</small></button>`).join('')}</div></section>` : '') +
       `<section style="--i:3"><h3 class="mp-h">${filter.album ? esc(filter.album) : filter.fav ? 'Favourites' : 'All songs'} <small>${visible().length} song${visible().length === 1 ? '' : 's'}</small></h3><div id="mpList">${listHtml()}</div></section>`;
     loadCovers();

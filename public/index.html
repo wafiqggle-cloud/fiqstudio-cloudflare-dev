@@ -561,6 +561,11 @@
     .hub-bento.is-stacked > .bento-tile { grid-column: 1 / -1 !important; grid-row: auto !important; }
     @media (prefers-reduced-motion: reduce) { .bento-tile, .bento-icon { transition: none; } .bento-tile:hover { transform: none; } .bento-tile:hover .bento-icon { transform: none; } }
 
+    /* ===== UI/UX BASICS (ui-ux-pro-max: touch targets) =====
+       .hit gives a small text button a tap area about 44px tall without changing how it looks or the layout. */
+    .hit { padding: 12px 4px; margin: -12px -4px; }
+    input[type="range"] { min-height: 24px; }
+
     /* ===== COMPACT BENTO =====
        Desktop (>=1024px, tall enough): every card fits on one screen in 2 rows; long lists scroll inside their card.
        Phone (<768px): cards show a short summary, two per row; tap a card to open its details full width. */
@@ -609,14 +614,14 @@
       .hub-bento.is-compact #hubCard-music [data-fav-idx] { width: 1.75rem; height: 1.75rem; }
       .hub-bento.is-compact #hubDevicesBar .bento-icon { width: 1.75rem; height: 1.75rem; border-radius: .55rem; }
       .hub-bento.is-compact #hubDevicesList > * { padding-top: .4rem; padding-bottom: .4rem; }
-      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats > * p:first-child { font-size: 9px; }
+      .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats > * p:first-child { font-size: 11px; line-height: 1.2; }
       .hub-bento.is-compact > .bento-tile:not(.is-open) { gap: .35rem !important; }
       .hub-bento.is-compact > .bento-tile:not(.is-open) #hubPrayerNext > span:last-child, .hub-bento.is-compact > .bento-tile:not(.is-open) #hubSpmNext span:last-child { line-height: 1.15; }
       .hub-bento.is-compact > .bento-tile:not(.is-open) #hubTasksStats > * p:last-child { font-size: .95rem; line-height: 1.2; }
-      .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-3 > * + * { margin-top: .35rem; }
+      .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-3 > * + * { margin-top: .25rem; }
       .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-1 > * + * { margin-top: 0; }
       /* The bottom bar is 12px from the edge and about 58px tall: leave just that much room under the Hub. */
-      #main-content:has(> #view-hub:not(.hidden)) { padding-bottom: 4.75rem; }
+      #main-content:has(> #view-hub:not(.hidden)) { padding-bottom: 4.5rem; }
       .hub-bento.is-compact #hubCard-music #musicPlayerContainer > div { flex-direction: row; align-items: center; gap: .8rem; }
       .hub-bento.is-compact #hubCard-music #musicPlayerContainer > div > div:first-child { margin: 0; }
       .hub-bento.is-compact #hubCard-music #musicPlayerContainer .space-y-3 > * + * { margin-top: .45rem; }
@@ -1067,7 +1072,7 @@
       </div>
 
       <!-- Center: Desktop 5-Tab Sliding Pill Navigation -->
-      <nav id="desktopNavTrack" class="hidden md:grid grid-cols-4 gap-1 items-center relative h-10 p-1 rounded-full bg-white/40 dark:bg-zinc-900/50 border border-white/60 dark:border-zinc-800 shrink-0" aria-label="Main navigation">
+      <nav id="desktopNavTrack" class="hidden md:grid grid-cols-5 gap-1 items-center relative h-10 p-1 rounded-full bg-white/40 dark:bg-zinc-900/50 border border-white/60 dark:border-zinc-800 shrink-0" aria-label="Main navigation">
         <div id="desktopNavSlider" class="nav-pill-slider absolute top-1 bottom-1 left-0 rounded-full bg-[#B8431B] shadow-md  pointer-events-none" style="width:0;opacity:0;"></div>
         <button type="button" data-view="hub" class="nav-btn relative z-10 h-8 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer tap-pop transition-colors">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
@@ -1140,11 +1145,11 @@
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v9m6.364-5.364a9 9 0 11-12.728 0"/></svg>
             </span>
             <h2 class="bento-title">Devices</h2>
-            <span id="hubDevStatusBadge" class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/60 dark:bg-zinc-800 text-[#57534E] dark:text-[#C7B8AC]">Standby</span>
+            <span id="hubDevStatusBadge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/60 dark:bg-zinc-800 text-[#57534E] dark:text-[#C7B8AC]">Standby</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="hubDevSyncBtn" class="text-[11px] font-semibold text-[#57534E] dark:text-[#D6C9BE] hover:text-[#C85A32] cursor-pointer tap-pop">Sync</button>
-            <button type="button" data-open-settings-tab="devices" class="text-[11px] font-semibold text-[#C85A32] dark:text-orange-400 hover:underline cursor-pointer tap-pop">Settings</button>
+            <button type="button" id="hubDevSyncBtn" class="hit text-[11px] font-semibold text-[#57534E] dark:text-[#D6C9BE] hover:text-[#B8431B] cursor-pointer tap-pop">Sync</button>
+            <button type="button" data-open-settings-tab="devices" class="hit text-[11px] font-semibold text-[#B8431B] dark:text-orange-400 hover:underline cursor-pointer tap-pop">Settings</button>
           </div>
         </div>
         <div id="hubDevicesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -1168,7 +1173,7 @@
             </span>
             <div class="min-w-0"><h2 id="hubWebsitesHeading" class="bento-title">Web</h2><p id="hubWebSummary" class="bento-sub"></p></div>
           </div>
-          <button type="button" id="hubRefreshStatusBtn" class="text-[11px] font-semibold text-[#C85A32] dark:text-orange-400 hover:underline cursor-pointer tap-pop shrink-0">Refresh Status</button>
+          <button type="button" id="hubRefreshStatusBtn" class="hit text-[11px] font-semibold text-[#B8431B] dark:text-orange-400 hover:underline cursor-pointer tap-pop shrink-0">Refresh Status</button>
         </div>
         <div id="hubActiveWebsitesList" class="space-y-1.5 flex-1 min-h-0 overflow-y-auto pr-0.5"></div>
       </div>
@@ -1206,7 +1211,7 @@
       <div id="webReportsSection" class="glass-surface rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-[#1C1917] dark:text-[#F5EFE6] flex items-center gap-2">Website Problems <span id="problemsCount" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]">0</span></h3>
+            <h3 class="text-sm font-bold text-[#1C1917] dark:text-[#F5EFE6] flex items-center gap-2">Website Problems <span id="problemsCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]">0</span></h3>
             <p class="text-xs text-[#57534E] dark:text-[#C7B8AC]">Sites that are down or slow, plus reports sent from the "Report a Problem" button</p>
           </div>
           <button type="button" id="testReportBtn" class="px-3 py-1.5 rounded-full bg-white/60 dark:bg-zinc-800/70 border border-white/75 dark:border-zinc-700 text-[11px] font-semibold cursor-pointer tap-pop">+ Test Report</button>
@@ -1245,7 +1250,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
             <h2 class="font-display text-base font-bold text-[#1C1917] dark:text-[#F5EFE6]">Settings</h2>
-            <span id="serverSyncBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]">Local Only</span>
+            <span id="serverSyncBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]">Local Only</span>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" id="saveToServerBtn" class="px-4 py-1.5 rounded-full bg-[#B8431B] hover:bg-[#9A3412] text-white text-xs font-semibold cursor-pointer tap-pop shadow-sm">Save to Server</button>
@@ -1289,11 +1294,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             <div class="p-3 rounded-2xl border border-white/70 dark:border-zinc-800 bg-white/40 dark:bg-zinc-800/40 flex items-center justify-between gap-2">
               <span class="text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6]">Ribbed Glass</span>
-              <button type="button" id="toggleRibbedBtn" role="switch" aria-checked="true" class="w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0"></button>
+              <button type="button" id="toggleRibbedBtn" role="switch" aria-label="Ribbed Glass" aria-checked="true" class="w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0"></button>
             </div>
             <div class="p-3 rounded-2xl border border-white/70 dark:border-zinc-800 bg-white/40 dark:bg-zinc-800/40 flex items-center justify-between gap-2">
               <span class="text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6]">Live Clock</span>
-              <button type="button" id="toggleClockBtn" role="switch" aria-checked="true" class="w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0"></button>
+              <button type="button" id="toggleClockBtn" role="switch" aria-label="Live Clock" aria-checked="true" class="w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0"></button>
             </div>
           </div>
         </div>
@@ -1320,7 +1325,7 @@
           </div>
 
           <details class="rounded-2xl border border-white/70 dark:border-zinc-800 bg-white/35 dark:bg-zinc-900/40 p-3">
-            <summary class="text-xs font-semibold text-slate-800 dark:text-zinc-200 cursor-pointer select-none">Visible Cards &amp; Order</summary>
+            <summary class="text-xs font-semibold text-slate-800 dark:text-zinc-200 cursor-pointer select-none py-2">Visible Cards &amp; Order</summary>
             <div id="settingsHubCardsList" class="space-y-2 mt-3"></div>
           </details>
         </div>
@@ -1345,16 +1350,16 @@
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-500" id="gdriveStatusDot"></span>
                 <p class="text-xs font-bold text-[#1C1917] dark:text-[#F5EFE6]">Google Drive Folder</p>
-                <span id="gdriveStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]">Not Connected</span>
+                <span id="gdriveStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]">Not Connected</span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" id="gdriveSyncBtn" class="px-3.5 py-1.5 rounded-full bg-[#B8431B] hover:bg-[#9A3412] text-white text-[11px] font-semibold cursor-pointer tap-pop shadow-xs">Sync Folder</button>
               </div>
             </div>
             <div>
-              <label for="setGdriveFolderId" class="block text-[10px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mb-1">Folder link or ID</label>
+              <label for="setGdriveFolderId" class="block text-[11px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mb-1">Folder link or ID</label>
               <input type="text" id="setGdriveFolderId" placeholder="https://drive.google.com/drive/folders/..." class="w-full px-3 py-1.5 text-[11px] font-mono rounded-xl border border-white/75 dark:border-zinc-700 bg-white/65 dark:bg-zinc-900/70 focus:border-orange-500">
-              <p class="text-[10px] text-[#57534E] dark:text-[#C7B8AC] mt-1.5">Share the folder in Google Drive as <b>Anyone with the link</b>. Songs stream through your Hub, so there is no Google sign-in.</p>
+              <p class="text-[11px] text-[#57534E] dark:text-[#C7B8AC] mt-1.5">Share the folder in Google Drive as <b>Anyone with the link</b>. Songs stream through your Hub, so there is no Google sign-in.</p>
             </div>
           </div>
 
@@ -1385,7 +1390,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <h3 class="font-display text-sm font-bold text-[#1C1917] dark:text-[#F5EFE6]">Device Power &amp; Controls</h3>
-              <span id="settingsDevBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]">Not Connected</span>
+              <span id="settingsDevBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]">Not Connected</span>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" id="settingsDevSyncBtn" class="px-3.5 py-1.5 rounded-full bg-[#B8431B] hover:bg-[#9A3412] text-white text-xs font-semibold cursor-pointer tap-pop shadow-xs">Test &amp; Sync</button>
@@ -1400,15 +1405,15 @@
             <summary class="text-xs font-semibold text-slate-800 dark:text-zinc-200 cursor-pointer select-none">+ Add Another Device</summary>
             <form id="addDeviceForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mt-3">
               <div>
-                <label for="newDevName" class="block text-[10px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mb-1">Device Name</label>
+                <label for="newDevName" class="block text-[11px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mb-1">Device Name</label>
                 <input type="text" id="newDevName" required placeholder="e.g. Bedroom Fan" class="w-full px-3 py-1.5 text-xs rounded-xl border border-white/75 dark:border-zinc-700 bg-white/65 dark:bg-zinc-800/80 focus:border-orange-500">
               </div>
               <div>
-                <label for="newDevEntity" class="block text-[10px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mb-1">HA Entity ID</label>
+                <label for="newDevEntity" class="block text-[11px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mb-1">HA Entity ID</label>
                 <input type="text" id="newDevEntity" required placeholder="switch.bedroom_fan" class="w-full px-3 py-1.5 text-xs font-mono rounded-xl border border-white/75 dark:border-zinc-700 bg-white/65 dark:bg-zinc-800/80 focus:border-orange-500">
               </div>
               <div>
-                <label for="newDevType" class="block text-[10px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mb-1">Type</label>
+                <label for="newDevType" class="block text-[11px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mb-1">Type</label>
                 <select id="newDevType" class="w-full px-3 py-1.5 text-xs rounded-xl border border-white/75 dark:border-zinc-700 bg-white/65 dark:bg-zinc-800/80 focus:border-orange-500 cursor-pointer">
                   <option value="climate">Aircond (Climate)</option>
                   <option value="switch">Switch / Plug</option>
@@ -1533,23 +1538,23 @@
   <!-- FLOATING MOBILE BOTTOM GLASS DOCK -->
   <nav id="mobileNavTrack" class="md:hidden fixed bottom-3 left-3 right-3 z-40 glass-dock rounded-full p-1.5 grid grid-cols-5 items-center" aria-label="Mobile navigation">
     <div id="mobileNavSlider" class="nav-pill-slider absolute top-1.5 bottom-1.5 left-0 rounded-full bg-[#B8431B] shadow-md  pointer-events-none" style="width:0;opacity:0;"></div>
-    <button type="button" data-view="hub" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
+    <button type="button" data-view="hub" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[11px] font-bold cursor-pointer tap-pop transition-colors">
       <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
       <span>Hub</span>
     </button>
-    <button type="button" data-view="websites" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
+    <button type="button" data-view="websites" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[11px] font-bold cursor-pointer tap-pop transition-colors">
       <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
       <span>Websites</span>
     </button>
-    <button type="button" data-view="music" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
+    <button type="button" data-view="music" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[11px] font-bold cursor-pointer tap-pop transition-colors">
       <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
       <span>Music</span>
     </button>
-    <button type="button" data-view="f1" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
+    <button type="button" data-view="f1" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[11px] font-bold cursor-pointer tap-pop transition-colors">
       <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V4m0 0h13l-2 4 2 4H4"/></svg>
       <span>F1</span>
     </button>
-    <button type="button" data-view="settings" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold cursor-pointer tap-pop transition-colors">
+    <button type="button" data-view="settings" class="mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[11px] font-bold cursor-pointer tap-pop transition-colors">
       <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       <span>Settings</span>
     </button>
@@ -1751,7 +1756,7 @@
       const b = document.getElementById('serverSyncBadge');
       if (!b) return;
       b.textContent = label;
-      b.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]'}`;
+      b.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]'}`;
     }
 
     // On the Cloudflare host settings sync to the Worker (/api/settings, stored in D1) without secrets.
@@ -1980,7 +1985,7 @@
       const slider = document.getElementById(sliderId);
       if (!track || !slider) return;
       const btn = track.querySelector(`${sel}[data-view="${activeView}"]`);
-      if (!btn || btn.offsetWidth === 0) return;
+      if (!btn || btn.offsetWidth === 0) { slider.style.opacity = '0'; return; }
       slider.style.width = `${btn.offsetWidth}px`;
       slider.style.transform = `translateX(${btn.offsetLeft}px)`;
       slider.style.opacity = '1';
@@ -2003,8 +2008,8 @@
       document.querySelectorAll('.mob-nav-btn').forEach(btn => {
         const active = btn.dataset.view === activeView;
         btn.className = active
-          ? 'mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold text-white cursor-pointer tap-pop transition-colors'
-          : 'mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[10px] font-bold text-slate-700 dark:text-zinc-300 cursor-pointer tap-pop transition-colors';
+          ? 'mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[11px] font-bold text-white cursor-pointer tap-pop transition-colors'
+          : 'mob-nav-btn relative z-10 flex flex-col items-center justify-center min-h-[44px] py-1.5 rounded-full text-[11px] font-bold text-slate-700 dark:text-zinc-300 cursor-pointer tap-pop transition-colors';
       });
 
       document.querySelectorAll('.view-section').forEach(s => { s.classList.add('hidden'); s.classList.remove('view-enter'); });
@@ -2886,7 +2891,7 @@
               </div>
               <div class="space-y-1">
                 <div class="w-full h-1.5 rounded-full bg-slate-900/10 dark:bg-white/10"></div>
-                <div class="flex items-center justify-between text-[10px] font-mono text-[#57534E] dark:text-[#C7B8AC]">
+                <div class="flex items-center justify-between text-[11px] font-mono text-[#57534E] dark:text-[#C7B8AC]">
                   <span>0:00</span>
                   <span>0:00</span>
                 </div>
@@ -2943,8 +2948,8 @@
 
             <!-- Horizontal Seek Bar -->
             <div class="space-y-1">
-              <input type="range" id="flacSeekBar" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(cur)}" class="w-full h-1.5 rounded-lg cursor-pointer" style="accent-color:#D97757;">
-              <div class="flex items-center justify-between text-[10px] font-mono text-[#57534E] dark:text-[#C7B8AC]">
+              <input type="range" id="flacSeekBar" aria-label="Seek" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(cur)}" class="w-full h-1.5 rounded-lg cursor-pointer" style="accent-color:#D97757;">
+              <div class="flex items-center justify-between text-[11px] font-mono text-[#57534E] dark:text-[#C7B8AC]">
                 <span id="flacTimeCur">${fmtAudioTime(cur)}</span>
                 <span id="flacTimeDur">${fmtAudioTime(dur)}</span>
               </div>
@@ -2967,8 +2972,8 @@
                 </button>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-flac-shuffle="1" title="Shuffle" class="px-2 py-1 rounded-full text-[10px] font-bold cursor-pointer tap-pop ${flacShuffle ? 'bg-[#D97757] text-white' : 'bg-white/60 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[#57534E] dark:text-[#D6C9BE]'}">SHF</button>
-                <button type="button" data-flac-repeat="1" title="Repeat Track" class="px-2 py-1 rounded-full text-[10px] font-bold cursor-pointer tap-pop ${flacRepeat ? 'bg-[#D97757] text-white' : 'bg-white/60 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[#57534E] dark:text-[#D6C9BE]'}">RPT</button>
+                <button type="button" data-flac-shuffle="1" title="Shuffle" class="px-2 py-1 rounded-full text-[11px] font-bold cursor-pointer tap-pop ${flacShuffle ? 'bg-[#D97757] text-white' : 'bg-white/60 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[#57534E] dark:text-[#D6C9BE]'}">SHF</button>
+                <button type="button" data-flac-repeat="1" title="Repeat Track" class="px-2 py-1 rounded-full text-[11px] font-bold cursor-pointer tap-pop ${flacRepeat ? 'bg-[#D97757] text-white' : 'bg-white/60 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[#57534E] dark:text-[#D6C9BE]'}">RPT</button>
                 <div class="hidden sm:flex items-center gap-1 w-20 ml-1">
                   <svg class="w-3.5 h-3.5 text-[#57534E] dark:text-[#C7B8AC] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07"/></svg>
                   <input type="range" id="flacVolBar" min="0" max="100" value="${vol}" aria-label="Volume" class="w-full h-1.5 rounded-lg cursor-pointer" style="accent-color:#D97757;">
@@ -3036,7 +3041,7 @@
               </span>
               <div class="min-w-0 flex-1">
                 <p class="text-xs font-bold truncate ${isCurrent ? 'text-slate-950 dark:text-white' : 'text-slate-800 dark:text-zinc-100'}">${escapeHtml(t.title)}</p>
-                <p class="text-[10px] text-[#57534E] dark:text-[#C7B8AC] truncate">${escapeHtml(sub)}</p>
+                <p class="text-[11px] text-[#57534E] dark:text-[#C7B8AC] truncate">${escapeHtml(sub)}</p>
               </div>
             </div>
             <button type="button" data-fav-idx="${i}" aria-label="${fav ? 'Remove from favourites' : 'Add to favourites'}" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer tap-pop transition-colors ${fav ? 'text-[#9A3412] dark:text-[#FDBA74] dark:text-orange-400 bg-[#D97757]/15' : 'text-[#57534E] dark:text-[#C7B8AC] hover:text-[#9A3412] dark:text-[#FDBA74]'}">
@@ -3060,7 +3065,7 @@
       if (dot) dot.className = `w-2 h-2 rounded-full ${driveCount ? 'bg-emerald-500' : (ready ? 'bg-amber-500' : 'bg-slate-400')}`;
       if (gdBadge) {
         gdBadge.textContent = driveCount ? `${driveCount} song${driveCount > 1 ? 's' : ''}` : (ready ? 'Not synced' : 'No folder');
-        gdBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${driveCount ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]'}`;
+        gdBadge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${driveCount ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]'}`;
       }
       const activeCls = 'px-3 py-1 rounded-full bg-[#B8431B] hover:bg-[#9A3412] text-white cursor-pointer tap-pop transition-colors';
       const idleCls = 'px-3 py-1 rounded-full text-[#57534E] dark:text-[#D6C9BE] hover:text-slate-900 dark:hover:text-white cursor-pointer tap-pop transition-colors';
@@ -3087,7 +3092,7 @@
           : flacQueue.map((t, i) => `
               <div class="p-2.5 rounded-2xl border border-white/70 dark:border-zinc-800 bg-white/40 dark:bg-zinc-800/40 flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl overflow-hidden bg-[#B8431B] hover:bg-[#9A3412] shrink-0 flex items-center justify-center text-white text-[10px] font-bold">
+                  <div class="w-9 h-9 rounded-xl overflow-hidden bg-[#B8431B] hover:bg-[#9A3412] shrink-0 flex items-center justify-center text-white text-[11px] font-bold">
                     ${(t.coverUrl || customAlbumCoverUrl) ? `<img src="${escapeHtml(sanitizeUrl(t.coverUrl || customAlbumCoverUrl, true))}" alt="" class="w-full h-full object-cover">` : escapeHtml(t.ext)}
                   </div>
                   <div class="min-w-0">
@@ -3096,8 +3101,8 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" data-flac-play="${i}" class="px-2.5 py-1 rounded-full bg-white/70 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[10px] font-bold cursor-pointer tap-pop">${i === flacIndex ? 'Playing' : 'Play'}</button>
-                  <button type="button" data-del-flac="${i}" class="px-2 py-1 rounded-full text-[10px] font-bold text-red-600 hover:bg-red-500/10 cursor-pointer">&times;</button>
+                  <button type="button" data-flac-play="${i}" class="px-2.5 py-1 rounded-full bg-white/70 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[11px] font-bold cursor-pointer tap-pop">${i === flacIndex ? 'Playing' : 'Play'}</button>
+                  <button type="button" data-del-flac="${i}" class="px-2 py-1 rounded-full text-[11px] font-bold text-red-600 hover:bg-red-500/10 cursor-pointer">&times;</button>
                 </div>
               </div>
             `).join('');
@@ -3167,7 +3172,7 @@
                     ${escapeHtml(problem || (hs.kind === 'up' ? 'Running smoothly' : hs.detail))}
                   </p>
                 </div>
-                ${w.url ? `<a href="${escapeHtml(sanitizeUrl(w.url))}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#C85A32] dark:text-orange-400 hover:underline shrink-0">Visit</a>` : ''}
+                ${w.url ? `<a href="${escapeHtml(sanitizeUrl(w.url))}" target="_blank" rel="noopener noreferrer" class="hit text-[11px] font-semibold text-[#B8431B] dark:text-orange-400 hover:underline shrink-0">Visit</a>` : ''}
               </div>
             `;
           }).join('');
@@ -3190,14 +3195,14 @@
               <h4 class="font-display text-base font-bold text-[#1C1917] dark:text-[#F5EFE6] truncate">${escapeHtml(w.name)}</h4>
               ${healthBadge(hs)}
             </div>
-            ${w.url ? `<a href="${escapeHtml(sanitizeUrl(w.url))}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[#C85A32] dark:text-orange-400 hover:underline block truncate mt-1">${escapeHtml(w.url.replace(/^https?:\/\//, ''))}</a>` : ''}
+            ${w.url ? `<a href="${escapeHtml(sanitizeUrl(w.url))}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[#B8431B] dark:text-orange-400 hover:underline block truncate mt-1 py-1">${escapeHtml(w.url.replace(/^https?:\/\//, ''))}</a>` : ''}
             <p class="text-[11px] mt-2 ${hs.kind === 'down' ? 'text-red-700 dark:text-red-300 font-semibold' : hs.kind === 'slow' ? 'text-amber-700 dark:text-amber-300 font-semibold' : 'text-[#57534E] dark:text-[#C7B8AC]'}">${escapeHtml(hs.detail)}</p>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-white/50 dark:border-zinc-800 text-[11px]">
-            ${w.url ? `<a href="${escapeHtml(sanitizeUrl(w.url.replace(/\/$/, '') + '/admin.php'))}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 dark:text-zinc-300 hover:text-orange-600">Admin Panel</a>` : '<span></span>'}
+            ${w.url ? `<a href="${escapeHtml(sanitizeUrl(w.url.replace(/\/$/, '') + '/admin.php'))}" target="_blank" rel="noopener noreferrer" class="hit font-semibold text-slate-700 dark:text-zinc-300 hover:text-orange-600">Admin Panel</a>` : '<span></span>'}
             <div class="flex items-center gap-2.5">
-              <button type="button" data-edit-ws="${escapeHtml(w.id)}" class="font-semibold text-slate-700 dark:text-zinc-300 hover:text-orange-600 cursor-pointer">Edit</button>
-              ${state.websites.length > 1 ? `<button type="button" data-del-ws="${escapeHtml(w.id)}" class="font-semibold text-red-600 hover:underline cursor-pointer">Delete</button>` : ''}
+              <button type="button" data-edit-ws="${escapeHtml(w.id)}" class="hit font-semibold text-slate-700 dark:text-zinc-300 hover:text-orange-600 cursor-pointer">Edit</button>
+              ${state.websites.length > 1 ? `<button type="button" data-del-ws="${escapeHtml(w.id)}" class="hit font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer">Delete</button>` : ''}
             </div>
           </div>
         </article>
@@ -3211,15 +3216,15 @@
       if (pc) {
         const n = autoIssues.length + openReports;
         pc.textContent = String(n);
-        pc.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${n ? 'bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]'}`;
+        pc.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${n ? 'bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]'}`;
       }
       const autoHtml = autoIssues.map(({ w, hs }) => `
               <div class="p-3.5 rounded-2xl border ${hs.kind === 'down' ? 'border-red-500/40 bg-red-500/5' : 'border-amber-500/40 bg-amber-500/5'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0 space-y-0.5">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/80 dark:bg-zinc-700">${escapeHtml(w.name)}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${hs.kind === 'down' ? 'bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${hs.kind === 'down' ? 'Site down' : 'Slow site'}</span>
-                    <span class="text-[10px] font-mono text-slate-500">Auto check · ${escapeHtml(hs.when)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/80 dark:bg-zinc-700">${escapeHtml(w.name)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${hs.kind === 'down' ? 'bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${hs.kind === 'down' ? 'Site down' : 'Slow site'}</span>
+                    <span class="text-[11px] font-mono text-slate-500">Auto check · ${escapeHtml(hs.when)}</span>
                   </div>
                   <p class="text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6]">${escapeHtml(hs.detail)}</p>
                 </div>
@@ -3237,9 +3242,9 @@
               <div class="p-3.5 rounded-2xl border border-white/75 dark:border-zinc-800 bg-white/45 dark:bg-zinc-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0 space-y-0.5">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/80 dark:bg-zinc-700">${escapeHtml(r.siteName || 'Client Site')}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-500/15 text-emerald-700' : 'bg-red-500/15 text-red-700'}">${escapeHtml(r.issueType || 'Issue')}</span>
-                    <span class="text-[10px] font-mono text-slate-500">${escapeHtml(r.timestamp || '')}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/80 dark:bg-zinc-700">${escapeHtml(r.siteName || 'Client Site')}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-500/15 text-emerald-700' : 'bg-red-500/15 text-red-700'}">${escapeHtml(r.issueType || 'Issue')}</span>
+                    <span class="text-[11px] font-mono text-slate-500">${escapeHtml(r.timestamp || '')}</span>
                   </div>
                   <p class="text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6]">${escapeHtml(r.message)}</p>
                   <p class="text-[11px] text-[#57534E] dark:text-[#C7B8AC]">From: ${escapeHtml(r.reporter || 'Client')}</p>
@@ -3271,7 +3276,7 @@
         : hs.kind === 'slow' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
         : 'bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#C7B8AC]';
       const dot = hs.kind === 'up' ? 'bg-emerald-500' : hs.kind === 'down' ? 'bg-red-500' : hs.kind === 'slow' ? 'bg-amber-500' : 'bg-slate-400';
-      return `<span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${cls}"><span class="w-1.5 h-1.5 rounded-full ${dot}${hs.kind === 'up' ? ' web-live-dot' : ''}"></span>${escapeHtml(hs.label)}${hs.kind === 'up' && hs.ms ? ` · ${hs.ms} ms` : ''}</span>`;
+      return `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${cls}"><span class="w-1.5 h-1.5 rounded-full ${dot}${hs.kind === 'up' ? ' web-live-dot' : ''}"></span>${escapeHtml(hs.label)}${hs.kind === 'up' && hs.ms ? ` · ${hs.ms} ms` : ''}</span>`;
     }
     function webHealthSummaryText() {
       const withUrl = state.websites.filter(w => w.url);
@@ -3402,14 +3407,14 @@
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full ${isActive ? 'bg-emerald-500' : (w.status === 'Offline' ? 'bg-red-500' : 'bg-amber-500')}"></span>
                 <p class="text-xs font-bold text-[#1C1917] dark:text-[#F5EFE6] truncate">${escapeHtml(w.name)}</p>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${escapeHtml(w.status)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${escapeHtml(w.status)}</span>
               </div>
               <p class="text-[11px] font-mono text-[#57534E] dark:text-[#C7B8AC] truncate mt-0.5">${escapeHtml(w.url || 'No URL set')}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-cycle-ws-status="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white/70 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[10px] font-bold cursor-pointer tap-pop">Toggle Status</button>
-              <button type="button" data-edit-ws="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white/70 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[10px] font-bold cursor-pointer tap-pop">Edit</button>
-              ${state.websites.length > 1 ? `<button type="button" data-del-ws="${escapeHtml(w.id)}" class="px-2 py-1 rounded-full text-[10px] font-bold text-red-600 hover:bg-red-500/10 cursor-pointer">Del</button>` : ''}
+              <button type="button" data-cycle-ws-status="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white/70 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[11px] font-bold cursor-pointer tap-pop">Toggle Status</button>
+              <button type="button" data-edit-ws="${escapeHtml(w.id)}" class="hit px-2.5 py-1 rounded-full bg-white/70 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-[11px] font-bold cursor-pointer tap-pop">Edit</button>
+              ${state.websites.length > 1 ? `<button type="button" data-del-ws="${escapeHtml(w.id)}" class="hit px-2 py-1 rounded-full text-[11px] font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 cursor-pointer">Del</button>` : ''}
             </div>
           </div>
         `;
@@ -3772,16 +3777,16 @@
       if (badge) {
         if (haConnStatus === 'live') {
           badge.textContent = 'Live';
-          badge.className = 'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]';
+          badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]';
         } else if (haConnStatus === 'syncing') {
           badge.textContent = 'Syncing';
-          badge.className = 'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/15 text-[#9A3412] dark:text-[#FDBA74]';
+          badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/15 text-[#9A3412] dark:text-[#FDBA74]';
         } else if (haConnStatus === 'error') {
           badge.textContent = 'Offline';
-          badge.className = 'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
+          badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
         } else {
           badge.textContent = (cfg.workerUrl || cfg.haUrl || SERVER_PROXY) ? 'Ready' : 'Setup Needed';
-          badge.className = 'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/60 dark:bg-zinc-800 text-[#57534E] dark:text-[#C7B8AC]';
+          badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/60 dark:bg-zinc-800 text-[#57534E] dark:text-[#C7B8AC]';
         }
       }
       list.innerHTML = cfg.items.map(dev => {
@@ -3794,7 +3799,7 @@
                 <span class="w-2 h-2 rounded-full shrink-0 ${dev.power ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-zinc-600'}"></span>
                 <p class="text-xs font-bold text-[#1C1917] dark:text-[#F5EFE6] truncate">${escapeHtml(dev.name)}</p>
               </div>
-              <p class="text-[10px] text-[#57534E] dark:text-[#C7B8AC] truncate mt-0.5">
+              <p class="text-[11px] text-[#57534E] dark:text-[#C7B8AC] truncate mt-0.5">
                 ${isClimate ? `${dev.power ? 'ON' : 'OFF'} &bull; ${dev.temp || 24}&deg;C${dev.currentTemp != null ? ` (Room ${dev.currentTemp}&deg;C)` : ''}` : (dev.power ? 'Power ON' : 'Power OFF')}
               </p>
             </div>
@@ -3854,13 +3859,13 @@
       if (badge) {
         if (haConnStatus === 'live') {
           badge.textContent = 'Connected';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]';
         } else if (haConnStatus === 'error') {
           badge.textContent = 'Connection Error';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
         } else {
           badge.textContent = (cfg.workerUrl || cfg.haUrl || SERVER_PROXY) ? 'Saved (Tap Sync)' : 'Not Connected';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]';
         }
       }
 
@@ -3923,7 +3928,7 @@
 
                 <!-- Last Updated + OFF / Telemetry / ON Row -->
                 <div class="px-5 pt-3 pb-2 space-y-2">
-                  <p class="text-center text-[10px] font-medium text-[#57534E] dark:text-[#C7B8AC]">- Last updated at ${escapeHtml(updatedLabel)} -</p>
+                  <p class="text-center text-[11px] font-medium text-[#57534E] dark:text-[#C7B8AC]">- Last updated at ${escapeHtml(updatedLabel)} -</p>
                   <div class="flex items-center justify-between gap-2">
                     <!-- OFF Button (Left) -->
                     <button type="button" data-dev-power="${escapeHtml(dev.id)}" data-power="off" ${busy ? 'disabled' : ''} aria-label="Turn OFF" class="w-12 h-12 rounded-full flex items-center justify-center cursor-pointer tap-pop transition-all ${!dev.power ? 'bg-slate-400 dark:bg-zinc-600 text-white shadow-inner' : 'bg-slate-300/80 dark:bg-zinc-700/80 text-white hover:bg-slate-400'}">
@@ -4000,27 +4005,27 @@
                   <!-- 1. Sleep -->
                   <button type="button" data-dev-preset="${escapeHtml(dev.id)}" data-preset="sleep" title="Sleep Mode" class="py-3 flex flex-col items-center justify-center gap-0.5 cursor-pointer tap-pop transition-colors ${isSleep ? 'text-sky-500 bg-sky-500/10' : 'text-[#57534E] dark:text-[#D6C9BE] hover:bg-slate-100/70 dark:hover:bg-zinc-800'}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
-                    <span class="text-[9px] font-bold uppercase">${isSleep ? 'SLEEP' : 'OFF'}</span>
+                    <span class="text-[11px] font-bold uppercase">${isSleep ? 'SLEEP' : 'OFF'}</span>
                   </button>
                   <!-- 2. Breeze / Comfort -->
                   <button type="button" data-dev-preset="${escapeHtml(dev.id)}" data-preset="comfort" title="Breeze / Eco" class="py-3 flex flex-col items-center justify-center gap-0.5 cursor-pointer tap-pop transition-colors ${isComfort ? 'text-sky-500 bg-sky-500/10' : 'text-[#57534E] dark:text-[#D6C9BE] hover:bg-slate-100/70 dark:hover:bg-zinc-800'}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h4m3 0h3m3 0h3M6 7l5 9h7m-3-3l3 3-3 3"/></svg>
-                    <span class="text-[9px] font-bold uppercase">${isComfort ? 'BREEZE' : 'ECO'}</span>
+                    <span class="text-[11px] font-bold uppercase">${isComfort ? 'BREEZE' : 'ECO'}</span>
                   </button>
                   <!-- 3. Powerful / Boost -->
                   <button type="button" data-dev-preset="${escapeHtml(dev.id)}" data-preset="boost" title="Powerful Mode" class="py-3 flex flex-col items-center justify-center gap-0.5 cursor-pointer tap-pop transition-colors ${isBoost ? 'text-sky-500 bg-sky-500/10' : 'text-[#57534E] dark:text-[#D6C9BE] hover:bg-slate-100/70 dark:hover:bg-zinc-800'}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span class="text-[9px] font-bold uppercase">PWR</span>
+                    <span class="text-[11px] font-bold uppercase">PWR</span>
                   </button>
                   <!-- 4. Swing -->
                   <button type="button" data-dev-swing="${escapeHtml(dev.id)}" title="Vertical Swing" class="py-3 flex flex-col items-center justify-center gap-0.5 cursor-pointer tap-pop transition-colors ${isSwing ? 'text-sky-500 bg-sky-500/10' : 'text-[#57534E] dark:text-[#D6C9BE] hover:bg-slate-100/70 dark:hover:bg-zinc-800'}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 5c-1.5 4.5-1.5 9.5 0 14M11 6h6M11 10h6M11 14h6M11 18h5"/></svg>
-                    <span class="text-[9px] font-bold uppercase">${isSwing ? 'SWING' : 'FIX'}</span>
+                    <span class="text-[11px] font-bold uppercase">${isSwing ? 'SWING' : 'FIX'}</span>
                   </button>
                   <!-- 5. Fan Speed -->
                   <button type="button" data-dev-fan="${escapeHtml(dev.id)}" title="Cycle Fan Speed (Auto/Low/Med/High)" class="py-3 flex flex-col items-center justify-center gap-0.5 cursor-pointer tap-pop transition-colors text-sky-500 bg-sky-500/5 hover:bg-sky-500/15">
                     <span class="w-6 h-5 rounded border-2 border-current flex items-center justify-center text-[11px] font-extrabold leading-none">${fanCode}</span>
-                    <span class="text-[9px] font-bold uppercase">${escapeHtml(dev.fan || 'auto')}</span>
+                    <span class="text-[11px] font-bold uppercase">${escapeHtml(dev.fan || 'auto')}</span>
                   </button>
                 </div>
               </div>
@@ -4342,13 +4347,13 @@
       if (badge) {
         if (tmStatus === 'live') {
           badge.textContent = 'Live Connected';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]';
         } else if (tmStatus === 'error') {
           badge.textContent = 'Error';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
         } else {
           badge.textContent = 'Not Connected';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]';
         }
       }
     }
@@ -4393,7 +4398,7 @@
         if (ping) ping.classList.toggle('hidden', tmStatus !== 'loading');
         if (tag) {
           tag.textContent = tmStatus === 'loading' ? 'Syncing' : (tmStatus === 'error' ? 'Error' : 'Offline');
-          tag.className = `text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${tmStatus === 'error' ? 'bg-red-500/15 text-red-600 dark:text-red-300' : 'bg-white/60 dark:bg-zinc-800 text-[#57534E] dark:text-[#C7B8AC]'}`;
+          tag.className = `text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${tmStatus === 'error' ? 'bg-red-500/15 text-red-600 dark:text-red-300' : 'bg-white/60 dark:bg-zinc-800 text-[#57534E] dark:text-[#C7B8AC]'}`;
         }
         if (tokEl) tokEl.textContent = '0';
         if (costEl) costEl.textContent = '$0.00';
@@ -4409,7 +4414,7 @@
       if (ping) ping.classList.toggle('hidden', !isLive);
       if (tag) {
         tag.textContent = isLive ? 'Live' : 'Sample';
-        tag.className = `text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${isLive ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`;
+        tag.className = `text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${isLive ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`;
       }
 
       const today = (tmData.periods && tmData.periods.today) || { totalTokens: 0, costUsd: 0 };
@@ -4462,9 +4467,9 @@
         if (!stat) {
           return `
             <div class="min-w-0 flex-1 space-y-1 opacity-55">
-              <div class="flex items-center justify-between gap-1 text-[10px]">
+              <div class="flex items-center justify-between gap-1 text-[11px]">
                 <span class="font-semibold text-[#57534E] dark:text-[#C7B8AC]">${escapeHtml(titleLabel)}</span>
-                <span class="font-mono text-[9px] text-[#57534E] dark:text-[#C7B8AC]">-</span>
+                <span class="font-mono text-[11px] text-[#57534E] dark:text-[#C7B8AC]">-</span>
               </div>
               <div class="w-full h-1.5 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden">
                 <div class="h-full rounded-full bg-slate-400/20" style="width:0%"></div>
@@ -4479,9 +4484,9 @@
           : `${rem}% left${stat.resetStr ? ' · ' + stat.resetStr : ''}`;
         return `
           <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex items-center justify-between gap-1.5 text-[10px]">
+            <div class="flex items-center justify-between gap-1.5 text-[11px]">
               <span class="font-semibold text-slate-700 dark:text-zinc-200 truncate">${escapeHtml(titleLabel)}</span>
-              <span class="font-mono text-[9px] text-[#57534E] dark:text-[#C7B8AC] shrink-0">${escapeHtml(rightMeta)}</span>
+              <span class="font-mono text-[11px] text-[#57534E] dark:text-[#C7B8AC] shrink-0">${escapeHtml(rightMeta)}</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden">
               <div class="h-full rounded-full bg-gradient-to-r ${barGrad} tm-bar-fill" data-target-w="${fillW}" style="width:0%"></div>
@@ -4501,7 +4506,7 @@
               <circle cx="16" cy="16" r="15" fill="currentColor" class="text-slate-900/10 dark:text-white/10"/>
               <circle cx="16" cy="16" r="${pr}" fill="none" stroke="#D97757" stroke-width="15" stroke-dasharray="${pc.toFixed(1)}" stroke-dashoffset="${pc.toFixed(1)}" data-target-offset="${targetOffset.toFixed(1)}" class="tm-ring-arc"/>
             </svg>
-            <span class="font-mono text-[10px] font-bold text-[#C85A32] dark:text-orange-300 hidden sm:inline">${formatTokens(providerTokens)}</span>
+            <span class="font-mono text-[11px] font-bold text-[#B8431B] dark:text-orange-300 hidden sm:inline">${formatTokens(providerTokens)}</span>
           </div>`;
       }
 
@@ -4540,9 +4545,9 @@
               ${renderProviderAnimatedLogo(k, 'w-8 h-8 rounded-full')}
               <div class="min-w-0 flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 items-center">
                 <div class="space-y-1 min-w-0">
-                  <div class="flex items-center justify-between gap-2 text-[10px]">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
                     <span class="font-bold text-[#1C1917] dark:text-[#F5EFE6] truncate">${escapeHtml(prettyProviderName(k))} &middot; Daily</span>
-                    <span class="font-mono font-bold text-[#C85A32] dark:text-orange-300">${formatTokens(tok)}</span>
+                    <span class="font-mono font-bold text-[#B8431B] dark:text-orange-300">${formatTokens(tok)}</span>
                   </div>
                   <div class="w-full h-1.5 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden">
                     <div class="h-full rounded-full bg-[#B8431B] tm-bar-fill" data-target-w="${pct}" style="width:0%"></div>
@@ -4596,19 +4601,19 @@
 
       if (tmStatus === 'live') {
         badge.textContent = 'Live';
-        badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]';
       } else if (tmStatus === 'demo') {
         badge.textContent = 'Sample Preview';
-        badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300';
       } else if (tmStatus === 'loading') {
         badge.textContent = 'Syncing...';
-        badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-orange-500/15 text-[#9A3412] dark:text-[#FDBA74]';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-500/15 text-[#9A3412] dark:text-[#FDBA74]';
       } else if (tmStatus === 'error') {
         badge.textContent = 'Offline / Error';
-        badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
       } else {
         badge.textContent = 'Not Connected';
-        badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-zinc-800 text-[#57534E] dark:text-[#D6C9BE]';
       }
 
       if (!tmData) {
@@ -4662,10 +4667,10 @@
                     ${renderProviderAnimatedLogo(pr.provider, 'w-9 h-9')}
                     <div class="min-w-0">
                       <p class="text-xs font-bold text-[#1C1917] dark:text-[#F5EFE6] truncate">${escapeHtml(title)}</p>
-                      ${sub ? `<p class="text-[10px] text-[#57534E] dark:text-[#C7B8AC] truncate">${escapeHtml(sub)}</p>` : ''}
+                      ${sub ? `<p class="text-[11px] text-[#57534E] dark:text-[#C7B8AC] truncate">${escapeHtml(sub)}</p>` : ''}
                     </div>
                   </div>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${ok ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${escapeHtml(pr.status || 'ok')}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${ok ? 'bg-emerald-500/15 text-[#166534] dark:text-[#6EE7B7]' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${escapeHtml(pr.status || 'ok')}</span>
                 </div>
                 <div class="space-y-2.5">
                   ${wins.map(w => {
@@ -4691,7 +4696,7 @@
                             <div class="h-full rounded-full bg-gradient-to-r ${barColor} tm-bar-fill" style="width:${usedPct}%"></div>
                           </div>
                         ` : ''}
-                        ${resetStr ? `<p class="text-[10px] text-[#57534E] dark:text-[#C7B8AC]">${escapeHtml(resetStr)}</p>` : ''}
+                        ${resetStr ? `<p class="text-[11px] text-[#57534E] dark:text-[#C7B8AC]">${escapeHtml(resetStr)}</p>` : ''}
                       </div>
                     `;
                   }).join('')}
@@ -4741,11 +4746,11 @@
                   <span class="w-2 h-2 rounded-full shrink-0 ${d.stale ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
                   <p class="text-xs font-bold text-[#1C1917] dark:text-[#F5EFE6] truncate">${escapeHtml(d.hostname || d.deviceId)}</p>
                 </div>
-                <p class="text-[10px] text-[#57534E] dark:text-[#C7B8AC] truncate mt-0.5">${escapeHtml([d.osName, d.osVersion].filter(Boolean).join(' ') || d.platform || 'Device')}</p>
+                <p class="text-[11px] text-[#57534E] dark:text-[#C7B8AC] truncate mt-0.5">${escapeHtml([d.osName, d.osVersion].filter(Boolean).join(' ') || d.platform || 'Device')}</p>
               </div>
               <div class="text-right shrink-0">
                 <p class="text-xs font-mono font-bold text-[#1C1917] dark:text-[#F5EFE6]">${formatTokens(dt.totalTokens || 0)}</p>
-                <p class="text-[10px] font-mono text-[#57534E] dark:text-[#C7B8AC]">${fmtUsd(dt.costUsd || 0)}</p>
+                <p class="text-[11px] font-mono text-[#57534E] dark:text-[#C7B8AC]">${fmtUsd(dt.costUsd || 0)}</p>
               </div>
             </div>
           `;
@@ -6476,12 +6481,12 @@
       else window.addEventListener('load', boot);
     })();
   </script>
-  <script src="hub-tasks.js?v=3"></script>
-  <script src="hub-prayer.js?v=2"></script>
-  <script src="hub-spm.js?v=3"></script>
-  <script src="hub-music.js?v=6"></script>
+  <script src="hub-tasks.js?v=4"></script>
+  <script src="hub-prayer.js?v=3"></script>
+  <script src="hub-spm.js?v=4"></script>
+  <script src="hub-music.js?v=7"></script>
   <script src="hub-nowplaying.js?v=1"></script>
-  <script src="hub-f1.js?v=4"></script>
+  <script src="hub-f1.js?v=5"></script>
   <script src="motion.js?v=1"></script>
 </body>
 </html>

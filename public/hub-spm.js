@@ -56,11 +56,11 @@
     .spm-when{flex:none;font-size:11px;color:#57534E}
     .dark .spm-when{color:#C7B8AC}
     .spm-tp{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;list-style:none;padding:0}
-    .spm-tp li{font-size:10px;line-height:1.3;padding:2px 7px;border-radius:99px;background:rgba(28,25,23,.06);color:#44403C}
+    .spm-tp li{font-size:11px;line-height:1.3;padding:2px 7px;border-radius:99px;background:rgba(28,25,23,.06);color:#44403C}
     .dark .spm-tp li{background:rgba(245,239,230,.08);color:#D6C9BE}
     .spm-more summary{list-style:none;cursor:pointer}
     .spm-more summary::-webkit-details-marker{display:none}
-    .spm-tag{flex:none;font-size:10.5px;font-weight:700;color:#B8431B}
+    .spm-tag{flex:none;font-size:11px;font-weight:700;color:#B8431B}
     .dark .spm-tag{color:#FDBA74}
     .spm-tag::after{content:'▾';display:inline-block;margin-left:2px;transition:transform .2s}
     .spm-more[open] .spm-tag::after{transform:rotate(180deg)}
@@ -92,7 +92,7 @@
       el.innerHTML = `<div class="bento-head"><div class="bento-head-main"><span class="bento-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5V5a2 2 0 012-2h13v15H6.5A2.5 2.5 0 004 20.5 2.5 2.5 0 006.5 23H19M8 7h7M8 11h5"/></svg></span>
         <div class="min-w-0"><h2 id="hubSpmTitle" class="bento-title">SPM 2026</h2><p id="hubSpmSub" class="bento-sub"></p></div></div></div>
         <div id="hubSpmNext"></div><div id="hubSpmList" class="flex flex-col gap-1"></div>
-        <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Sumber: Jadual SPM 2026 (LP) · DSKP KSSM</p>`;
+        <p class="text-[11px] text-[#57534E] dark:text-[#A8A29E]">Sumber: Jadual SPM 2026 (LP) · DSKP KSSM</p>`;
       window.FiqBento.add(el, { size: 'md', order: 25 });
     }
     const now = Date.now(), subs = subjects();

@@ -78,7 +78,7 @@
             <button type="button" id="hubPrayerTest" class="min-h-[36px] px-3.5 rounded-full bg-white/70 dark:bg-zinc-800 border border-white/80 dark:border-zinc-700 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] cursor-pointer">Test sound</button>
             <button type="button" id="hubPrayerRemove" class="min-h-[36px] px-3.5 rounded-full text-xs font-semibold text-red-700 dark:text-red-300 cursor-pointer" hidden>Remove file</button>
           </div>
-          <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Azan plays while FiqStudio Hub is open in a tab. Times from JAKIM.</p>
+          <p class="text-[11px] text-[#57534E] dark:text-[#A8A29E]">Azan plays while FiqStudio Hub is open in a tab. Times from JAKIM.</p>
         </div>
       </div>`;
     if (window.FiqBento) window.FiqBento.add(el, { size: 'md', order: 20 });
@@ -248,7 +248,7 @@
     grid.innerHTML = SHOW.map((k) => {
       const t = d.times[k], cls = n && n.date === d.date && n.key === k ? 'is-next' : (t && t <= nowSec ? 'is-past' : '');
       return `<div class="hp-time bento-stat ${cls} text-center">
-        <p class="text-[10px] font-semibold text-[#57534E] dark:text-[#C7B8AC] truncate">${NAMES[k]}</p>
+        <p class="text-[11px] font-semibold text-[#57534E] dark:text-[#C7B8AC] truncate">${NAMES[k]}</p>
         <p class="font-display text-sm font-bold tabular-nums text-[#1C1917] dark:text-[#F5EFE6]">${t ? hhmm(t) : '–'}</p></div>`;
     }).join('');
   }
