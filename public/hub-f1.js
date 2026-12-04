@@ -24,9 +24,9 @@
     .dark .f1-code{color:#F5EFE6}
     .f1-dim{font-size:11px;color:#57534E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
     .dark .f1-dim{color:#C7B8AC}
-    .f1-live{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#DC2626;color:#fff}
+    .f1-live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#DC2626;color:#fff}
     .f1-live i{width:6px;height:6px;border-radius:50%;background:#fff;animation:f1Pulse 1.2s ease-in-out infinite}
-    .f1-off{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.6);color:#57534E}
+    .f1-off{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.6);color:#57534E}
     .dark .f1-off{background:#27272a;color:#C7B8AC}
     @keyframes f1Pulse{50%{opacity:.25}}
     .f1-map{width:100%;aspect-ratio:16/10;border-radius:14px;background:#141012;display:block}
@@ -44,7 +44,7 @@
     .f1-sess.is-past{opacity:.45}
     .f1-sess.is-next b{color:#B8431B}
     .dark .f1-sess.is-next b{color:#FDBA74}
-    .f1-h{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9A3412;margin:0 0 4px}
+    .f1-h{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9A3412;margin:0 0 4px}
     .dark .f1-h{color:#FDBA74}
     @media (prefers-reduced-motion:reduce){.f1-live i{animation:none}.f1-news a{transition:none}}
   `;
@@ -155,7 +155,7 @@
       body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr] gap-3 min-w-0">
         <div class="min-w-0"><canvas id="f1Map" class="f1-map" role="img" aria-label="Track map with car positions"></canvas></div>
         <div id="f1Order" class="flex flex-col gap-1 min-w-0"></div></div><div id="f1Msg"></div>
-        <p class="text-[10px] text-[#57534E] dark:text-[#A8A29E]">Car dots move during a live session. Timing data from OpenF1 (can lag a few seconds).</p>`;
+        <p class="text-[11px] text-[#57534E] dark:text-[#A8A29E]">Car dots move during a live session. Timing data from OpenF1 (can lag a few seconds).</p>`;
     }
     document.getElementById('f1Order').innerHTML = rows ? `<p class="f1-h">${s.live ? 'Running order' : 'Final order'}</p>` + rows : '<p class="f1-dim">No timing yet</p>';
     document.getElementById('f1Msg').innerHTML = msg ? `<p class="f1-msg" title="${esc(msg.text)}">${esc(klTime(msg.at))} · ${esc(msg.text)}</p>` : '';

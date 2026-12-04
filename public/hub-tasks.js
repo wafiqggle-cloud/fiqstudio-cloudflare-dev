@@ -30,7 +30,7 @@
   function stat(label, value, tone) {
     const color = tone === 'bad' && value ? 'text-red-700 dark:text-red-300' : 'text-[#1C1917] dark:text-[#F5EFE6]';
     return `<div class="hub-tasks-stat rounded-xl bg-white/45 dark:bg-zinc-900/55 border border-white/70 dark:border-zinc-800 px-2.5 py-2 min-w-0">
-      <p class="text-[10px] font-semibold text-[#57534E] dark:text-[#C7B8AC] truncate">${label}</p>
+      <p class="text-[11px] font-semibold text-[#57534E] dark:text-[#C7B8AC] truncate">${label}</p>
       <p class="font-display text-lg font-extrabold leading-tight ${color}">${value}</p></div>`;
   }
   function dueLabel(due, today) {

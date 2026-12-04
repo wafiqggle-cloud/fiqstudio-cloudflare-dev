@@ -156,18 +156,6 @@ span.pri{display:inline-flex;align-items:flex-end;gap:2px;height:12px}span.pri i
 /* Reports */
 .aiblock{background:var(--surf);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;padding:20px 24px;margin-bottom:20px}
 .aiblock p{max-width:66ch;font-size:15px;line-height:1.65;margin:10px 0}
-.aiout{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--surf)}
-.aiout .sub{margin:2px 0 8px}.aiout pre{white-space:pre-wrap;word-break:break-word;font:13.5px/1.6 inherit;font-family:inherit;max-height:42vh;overflow:auto;margin:0 0 10px}
-.aiout textarea{width:100%;min-height:70px;margin:6px 0 8px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
-.aimd{max-height:46vh;overflow:auto;margin:0 0 10px;font-size:14px;line-height:1.6}.aimd h4{font-size:15px;margin:12px 0 4px}.aimd p{margin:0 0 8px}.aimd ul{margin:0 0 8px;padding-left:20px}.aimd hr{border:0;border-top:1px solid var(--line);margin:10px 0}.aimd code{font-size:12.5px;background:var(--bg);padding:1px 4px;border-radius:4px}
-.aiorb{overflow:hidden;box-shadow:inset 0 -2px 6px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.7)}.aiorb svg{width:100%;height:100%;display:block}
-.aiorb.big{width:72px;height:72px;border-radius:50%;display:block;flex:none}.aiorb.mid{width:34px;height:34px;border-radius:50%;display:inline-block;flex:none;vertical-align:middle}
-@media (prefers-reduced-motion:no-preference){.aieyes{transform-box:fill-box;transform-origin:center;animation:aiLook 4.2s cubic-bezier(.34,1.35,.64,1) infinite}}
-@keyframes aiLook{0%,18%{transform:translateX(0)}26%,44%{transform:translateX(-9%)}52%,70%{transform:translateX(9%)}78%,100%{transform:translateX(0)}}
-.aiq{color:var(--acc-tx);font-weight:600}.aierr{color:#b42318;font-weight:600}
-.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
-.agent{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surf)}.agent .nm{display:flex;gap:8px;align-items:center}
-.aikey{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.aikey label{flex:1;min-width:220px}
 .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-tx);background:var(--accb);padding:2px 8px;border-radius:99px;white-space:nowrap}
 .mix{display:flex;height:10px;gap:2px;margin:8px 0 12px;border-radius:5px;overflow:hidden}.mix i{display:block}.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 
@@ -358,12 +346,6 @@ body[data-role="staff"] [data-act="New project"],body[data-role="staff"] [data-a
 .dx-who{display:flex;flex-direction:column;align-items:center;gap:3px;height:46px;justify-content:flex-end;font-size:10.5px;color:var(--mute)}
 .dx-who span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dx-side{display:grid;gap:14px;align-content:start}
-.dx-ai{display:block;border-radius:18px;padding:16px 18px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#5b2a17 0%,#2a1710 55%,#1c1411 100%);border:1px solid #3e291f;position:relative;overflow:hidden;transition:transform .26s var(--spring)}
-.dx-ai:hover{transform:translateY(-3px)}
-.dx-ai::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 100% 0%,rgba(253,186,116,.25),transparent 70%);pointer-events:none}
-.dx-ai b{display:block;font:700 16px var(--disp);margin:10px 0 4px}.dx-ai p{margin:0 0 12px;font-size:13px;opacity:.85}
-.dx-ai .btn{background:#fff;color:#1c1411;border-color:#fff}
-.dx-orbs{display:flex}.dx-orbs .av{width:28px;height:28px;margin-right:-6px;box-shadow:0 0 0 2px #2a1710}
 .dx-act{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--line);min-height:48px}
 .dx-act:first-of-type{border-top:0}.dx-act .grow{flex:1;min-width:0;display:flex;flex-direction:column}
 .dx-act .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.dx-act .nm b{font-weight:700}
@@ -412,20 +394,16 @@ const hello=()=>{const hr=KL().h;return hr<12?'Good morning':hr<18?'Good afterno
 const clock=()=>{const k=KL();return String(k.h).padStart(2,'0')+':'+k.mi};
 const longDay=n=>D(n).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const since=iso=>{const d=Date.parse(iso||'');return isNaN(d)?1e9:(Date.now()-d)/864e5};
-const IC={dashboard:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',clients:'M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6',projects:'M3 7h18v13H3zM8 7V4h8v3',tasks:'M4 12l5 5L20 6',calendar:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',team:'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 5a3 3 0 0 1 0 6M21 20c0-2-1-4-3-4.5',reports:'M5 20V10M12 20V4M19 20v-7',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4',ai:'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z',more:'M5 12h.01M12 12h.01M19 12h.01'};
-const PAGES=[['dashboard','Dashboard'],['clients','Clients'],['projects','Projects'],['tasks','Tasks'],['calendar','Calendar'],['team','Team'],['ai','AI settings'],['reports','AI Business Reports'],['settings','Settings']];
-// AI agents (Claude) work on tasks assigned to them. Their names must match tasks/ai-team.js.
-const AIA=[['Amir','Project Manager','Plans projects, splits work into tasks, writes reports','#FFE3D3,#F7A57E,#D96A3D,#A8461F'],['Lisa','Copywriter','Website copy, captions, ads, product text','#FBFFD9,#E2F27A,#B5CC3A,#7F9420'],['Zara','Client Support','Drafts emails and WhatsApp messages to clients for you to send','#DFFBF1,#7FE3C3,#33B98F,#1E8264'],['Danial','QA & SEO','Checks a client website and lists fixes','#E3ECFF,#93B2FF,#5579F0,#3450B8']];
-const isAI=n=>AIA.some(a=>a[0]==n);
-const TEAM={Fiq:['Fiq','Owner']};AIA.forEach(a=>TEAM[a[0]]=[a[0],a[1]+' (AI)']);
+const IC={dashboard:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',clients:'M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6',projects:'M3 7h18v13H3zM8 7V4h8v3',tasks:'M4 12l5 5L20 6',calendar:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',team:'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 5a3 3 0 0 1 0 6M21 20c0-2-1-4-3-4.5',reports:'M5 20V10M12 20V4M19 20v-7',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4',more:'M5 12h.01M12 12h.01M19 12h.01'};
+const PAGES=[['dashboard','Dashboard'],['clients','Clients'],['projects','Projects'],['tasks','Tasks'],['calendar','Calendar'],['team','Team'],['reports','Business Reports'],['settings','Settings']];
+const TEAM={Fiq:['Fiq','Owner']};
 let CL=[];const NOC=['No client','','','','',''];const CLx=i=>CL[i]||NOC;
 const ST=['Discovery','Design','Development','Review','Launched'];
 let PR=[];
 let TK=[];
 const COLS=[['todo','To Do','var(--st-todo)'],['prog','In Progress','var(--st-prog)'],['rev','Review','var(--st-rev)'],['hold','On Hold','var(--st-hold)'],['done','Completed','var(--st-done)']];
 const D=n=>new Date(Date.UTC(2026,10,n)),fd=n=>D(n).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),wd=n=>D(n).toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'});
-const orbAv=(n,cls='av')=>{const a=AIA.find(x=>x[0]==n),g=a[3].split(',');return `<span class='${cls} aiorb' title='${n} (AI)' style='background:radial-gradient(circle at 36% 28%,${g[0]} 0%,${g[1]} 55%,${g[2]} 88%,${g[3]} 100%)'><svg viewBox='0 0 240 240' aria-hidden='true'><g class='aieyes'><rect x='96' y='92' width='22' height='54' rx='11' fill='#111113'/><rect x='134' y='94' width='18' height='50' rx='9' fill='#111113'/></g></svg></span>`};
-const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2),av=n=>isAI(n)?orbAv(n):`<span class='av' title='${n}' style='background:var(--av${[...n].reduce((a,x)=>a+x.charCodeAt(0),0)%5})'>${ini(n)}</span>`;
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2),av=n=>`<span class='av' title='${n}' style='background:var(--av${[...n].reduce((a,x)=>a+x.charCodeAt(0),0)%5})'>${ini(n)}</span>`;
 const late=t=>t[4]<NOW&&t[2]!='done',risk=p=>p[3]<100&&p[4]<NOW+5&&p[3]<70;
 const bar=p=>`<div class='bar ${p[3]>=100?'k':risk(p)?'w':''}'><i style='width:${p[3]}%'></i></div>`;
 const stat=p=>p[3]>=100?`<span class='st ok'><i></i>Launched</span>`:risk(p)?`<span class='st warn'><i></i>At risk</span>`:`<span class='st'><i></i>On track</span>`;
@@ -482,7 +460,7 @@ const dn=s=>s?Math.round((new Date(s)-new Date('2026-11-01'))/864e5)+1:NOW+7;
 const iso=n=>D(n).toISOString().slice(0,10);
 const goto=h=>location.hash=='#'+h?go():location.hash=h;
 function modal(title,body,ok,fn,extra=''){const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-modal='true' aria-label='${title}'><h2>${title}</h2><form>${body}<div class='acts'>${extra}<button type='button' class='btn' data-x>Cancel</button><button class='btn pri'>${ok}</button></div></form></div>`;m.hidden=false;const f=m.querySelector('form'),i=f.querySelector('input,select');i&&i.focus();f.onsubmit=e=>{e.preventDefault();fn();closeM()}}
-const taskM=i=>{const t=TK[i],K=Object.keys(TEAM);modal('Edit task',aiBlock(t)+inp('n','Task title','text',1,t[0])+sel('p','Project',['No project',...PR.map(p=>p[0])],t[9]+1)+sel('s','Status',COLS.map(c=>c[1]),COLS.findIndex(c=>c[0]==t[2]))+sel('q','Priority',PRI,PRI.indexOf(t[3]))+sel('a','Assignee',K,Math.max(0,K.indexOf(t[8])))+inp('d','Due date','date',0,iso(t[4])),'Save changes',()=>{const pj=PR[+v('p')-1];put('tasks',t[6],aiReset({...t.raw,title:v('n')||t[7],projectId:pj?pj.id:'',status:COLS[+v('s')][0],priority:PRI[+v('q')],assignee:K[+v('a')],due:v('d')||iso(t[4])}));toast('Task saved');go()},delBtn);armDel(()=>{del('tasks',t[6]);toast('Task deleted');go()})};
+const taskM=i=>{const t=TK[i],K=Object.keys(TEAM);if(t[8]&&!K.includes(t[8]))K.push(t[8]);modal('Edit task',inp('n','Task title','text',1,t[0])+sel('p','Project',['No project',...PR.map(p=>p[0])],t[9]+1)+sel('s','Status',COLS.map(c=>c[1]),COLS.findIndex(c=>c[0]==t[2]))+sel('q','Priority',PRI,PRI.indexOf(t[3]))+sel('a','Assignee',K,Math.max(0,K.indexOf(t[8])))+inp('d','Due date','date',0,iso(t[4])),'Save changes',()=>{const pj=PR[+v('p')-1];put('tasks',t[6],{...t.raw,title:v('n')||t[7],projectId:pj?pj.id:'',status:COLS[+v('s')][0],priority:PRI[+v('q')],assignee:K[+v('a')],due:v('d')||iso(t[4])});toast('Task saved');go()},delBtn);armDel(()=>{del('tasks',t[6]);toast('Task deleted');go()})};
 const clientM=i=>{const c=CL[i],r=c.raw;modal('Edit client',inp('n','Client name','text',1,esc(r.name||''))+inp('i','Industry','text',0,esc(r.industry||''))+inp('c','Contact person','text',0,esc(r.contact||''))+inp('e','Email','email',0,esc(r.email||''))+inp('p','Phone','tel',0,esc(r.phone||''))+inp('w','Website','text',0,esc(r.website||'')),'Save changes',()=>{put('clients',c.id,{...r,name:v('n'),industry:v('i'),contact:v('c'),email:v('e'),phone:v('p'),website:v('w')});toast('Client saved');go()},delBtn);armDel(()=>{del('clients',c.id);toast('Client deleted');go()})};
 const projM=i=>{const p=PR[i],r=p.raw;modal('Edit project',inp('n','Project name','text',1,p[0])+sel('c','Client',['No client',...CL.map(c=>c[0])],p[1]+1)+sel('s','Stage',ST,p[2])+inp('g','Progress (%)','number',0,p[3])+inp('d','Deadline','date',0,iso(p[4])),'Save changes',()=>{const cl=CL[+v('c')-1];put('projects',p.id,{...r,name:v('n'),clientId:cl?cl.id:'',stage:+v('s'),progress:Math.min(100,Math.max(0,parseInt(v('g'))||0)),due:v('d')||iso(p[4])});toast('Project saved');go()},delBtn);armDel(()=>{del('projects',p.id);toast('Project deleted');go()})};
 const A={
@@ -497,31 +475,6 @@ const A={
 'Send to my email':()=>{location.href='mailto:?subject='+encodeURIComponent('FIQSTUDIO '+S.rep+' report')+'&body='+encodeURIComponent([...document.querySelectorAll('.aiblock p')].map(p=>p.innerText).join('\n\n'))},
 Board:()=>{S.view='Board';go()},List:()=>{S.view='List';go()},Month:()=>{S.cal='Month';S.off=0;go()},Week:()=>{S.cal='Week';S.off=0;go()},Today:()=>{S.off=0;go()},'‹':()=>{S.off--;go()},'›':()=>{S.off++;go()},
 More:()=>{const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-label='More'><h2>More</h2>${PAGES.filter(p=>['clients','team','reports','settings'].includes(p[0])).map(p=>`<a class='li' href='#${p[0]}'>${p[1]}</a>`).join('')}</div>`;m.hidden=false}};
-
-// ---------- AI Team ----------
-// Small, safe Markdown view for agent results (text is escaped first).
-const mdLite=src=>{const L=esc(src).split('\n'),o=[];let ul=0;const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
-for(const l of L){const m=l.match(/^\s*(?:[-*]|\d+[.)])\s+(.*)/);if(m){if(!ul){o.push('<ul>');ul=1}o.push('<li>'+inl(m[1])+'</li>');continue}if(ul){o.push('</ul>');ul=0}
-const h=l.match(/^(#{1,4})\s+(.*)/);if(h){o.push('<h4>'+inl(h[2])+'</h4>');continue}if(/^\s*(---+|\*\*\*+)\s*$/.test(l)){o.push('<hr>');continue}o.push(l.trim()?'<p>'+inl(l)+'</p>':'')}
-if(ul)o.push('</ul>');return o.join('')};
-const aiReset=b=>isAI(b.assignee)&&b.status==='todo'?{...b,aiAttempts:0,aiError:''}:b;
-function aiBlock(t){const r=t.raw||{};if(!r.aiOutput&&!r.aiQuestion&&!r.aiError)return isAI(t[8])&&t[2]=='todo'?`<div class='aiout'><div style='display:flex;gap:10px;align-items:center'>${orbAv(t[8],'mid')}<b>${esc(t[8])}</b><span class='tag'>AI</span></div><p class='sub'>Waiting in the AI queue. It is picked up within 15 minutes.</p></div>`:'';
-const who=r.updatedBy&&isAI(r.updatedBy)?r.updatedBy:t[8];return `<div class='aiout'><div style='display:flex;gap:10px;align-items:center'>${isAI(who)?orbAv(who,'mid'):''}<b>${esc(who)}</b><span class='tag'>AI</span></div><p class='sub'>${r.aiAt?'Answered '+new Date(r.aiAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'}):''}${r.aiSummary?' · '+esc(r.aiSummary):''}</p>
-${r.aiError?`<p class='aierr'>${esc(r.aiError)}</p>`:''}${r.aiOutput?`<div id='aiText' class='aimd'>${mdLite(r.aiOutput)}</div><button type='button' class='btn sm' data-ai-copy>Copy result</button>`:''}
-${r.aiQuestion?`<p class='aiq'>Question for you: ${esc(r.aiQuestion)}</p><textarea id='aiAns' placeholder='Your answer'></textarea><button type='button' class='btn sm pri' data-ai-answer='${esc(t[6])}'>Send answer to ${esc(t[8])}</button>`:''}</div>`}
-let AIS=null,AIL=0,AIEDIT=0;
-function loadAI(){AIL=Date.now();apiJson('/api/ai/status','GET').then(r=>{AIS=r.ok?r:{error:r.error};if((location.hash=='#ai'||location.hash=='#team')&&$('#modal').hidden)render()})}
-const AIACT={
-'Save key':async()=>{const k=($('#aiKey')||{}).value||'';if(!k.trim())return toast('Paste your Anthropic API key first');const r=await apiJson('/api/ai/config','POST',{apiKey:k.trim()});if(r.ok){AIEDIT=0;toast('Key saved. The AI team is on');loadAI()}else toast(r.error)},
-'Replace key':()=>{AIEDIT=1;go()},
-'Remove key':async()=>{if(!confirm('Remove the API key and stop the AI team?'))return;const r=await apiJson('/api/ai/config','POST',{removeKey:true});r.ok?(toast('Key removed'),loadAI()):toast(r.error)},
-'Pause team':async()=>{const r=await apiJson('/api/ai/config','POST',{enabled:false});r.ok?(toast('AI team paused'),loadAI()):toast(r.error)},
-'Start team':async()=>{const r=await apiJson('/api/ai/config','POST',{enabled:true});r.ok?(toast('AI team is on'),loadAI()):toast(r.error)},
-'Run now':async()=>{const r=await apiJson('/api/ai/run','POST');if(!r.ok)return toast(r.error);toast('The AI team is working. Results show up in Review');setTimeout(()=>{loadAll();loadAI()},45000)}};
-document.addEventListener('click',e=>{
-const cp=e.target.closest('[data-ai-copy]');if(cp){const t=($('#aiText')||{}).innerText||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Result copied'),()=>toast('Copy is blocked here. Select the text instead'));return}
-const an=e.target.closest('[data-ai-answer]');if(an){const id=an.dataset.aiAnswer,b=RAW.tasks.get(id),txt=(($('#aiAns')||{}).value||'').trim();if(!b)return;if(!txt)return toast('Write your answer first');put('tasks',id,{...b,aiAnswer:txt,aiQuestion:'',aiError:'',aiAttempts:0,status:'todo'});toast('Sent. '+b.assignee+' will continue within 15 minutes');go();return}
-const ab=e.target.closest('#main button');if(ab&&location.hash=='#ai'){const f=AIACT[ab.textContent.trim()];if(f){e.stopImmediatePropagation();f()}}},true);
 const head=(t,s,a='')=>`<div class='ph'><div><h1>${t}</h1><p>${s}</p></div><div class='acts'>${a}</div></div>`;
 const B=(t,c='')=>`<button class='btn ${c}' data-act='${t}'>${t}</button>`;
 const sech=(t,r='')=>`<div class='sh'><h2>${t}</h2>${r}</div>`;
@@ -531,7 +484,7 @@ const pth=`<div class='tr th' style='--c:2fr 1.3fr 1.2fr 56px;--m:1fr 96px 48px'
 const V={
 dashboard:()=>{const open=TK.filter(t=>t[2]!='done'),today=open.filter(t=>t[4]==NOW),focus=[...over,...today].slice(0,6),
 up=[...active.map(p=>[p[4],p[0],'Project deadline']),...open.filter(t=>t[4]>NOW).map(t=>[t[4],t[0],'Task · '+pn(t)])].sort((a,b)=>a[0]-b[0]).slice(0,4),
-recent=[...TK].sort((a,b)=>String(b.raw.updatedAt||b.raw.aiAt||b.raw.createdAt||'').localeCompare(String(a.raw.updatedAt||a.raw.aiAt||a.raw.createdAt||''))).slice(0,6),
+recent=[...TK].sort((a,b)=>String(b.raw.updatedAt||b.raw.createdAt||'').localeCompare(String(a.raw.updatedAt||a.raw.createdAt||''))).slice(0,6),
 dayOf=iso=>{const d=Date.parse(iso||'');return isNaN(d)?-1:Math.floor((d+8*36e5-Date.UTC(2026,10,1))/864e5)+1},
 days=[...Array(7)].map((_,i)=>NOW-6+i),
 madeD=days.map(d=>TK.filter(t=>dayOf(t.raw.createdAt)==d).length),
@@ -544,11 +497,10 @@ wl=COLS.filter(c=>c[0]!='hold').map(c=>{const ts=TK.filter(t=>t[2]==c[0]),who=[.
 return `<a class='dx-wl' href='#tasks' data-col='${c[0]}'><svg class='dx-ring' viewBox='0 0 36 36' aria-hidden='true'><circle cx='18' cy='18' r='15'/><circle cx='18' cy='18' r='15' style='stroke:${c[2]}' data-ring='${fr.toFixed(3)}' pathLength='100'/></svg><b data-count='${ts.length}'>${ts.length}</b><div class='dx-wlt'><span class='nm'>${c[1]}</span><span class='sub'>${ts.length?Math.round(fr*100)+'% of tasks':'Empty'}</span></div><span class='dx-avs'>${who.map(n=>av(n)).join('')}</span></a>`}).join(''),
 avg=active.length?Math.round(active.reduce((a,p)=>a+p[3],0)/active.length):0,
 projBars=active.slice(0,5).map(p=>`<a class='dx-pb' href='#projects' data-p='${PR.indexOf(p)}'><div class='dx-pbt'><span class='nm'>${p[0]}</span><b>${p[3]}%</b></div><div class='dx-track'><i class='${risk(p)?'w':''}' data-w='${p[3]}'></i></div><span class='sub'>${CLx(p[1])[0]} · due ${fd(p[4])}</span></a>`).join(''),
-team=Object.keys(TEAM).map(n=>{const as=TK.filter(t=>t[8]==n),dn=as.filter(t=>t[2]=='done').length;return [n,as.length,dn,as.length?Math.round(dn/as.length*100):0]}).filter(m=>m[1]||isAI(m[0])||m[0]=='Fiq').slice(0,6),
+team=Object.keys(TEAM).map(n=>{const as=TK.filter(t=>t[8]==n),dn=as.filter(t=>t[2]=='done').length;return [n,as.length,dn,as.length?Math.round(dn/as.length*100):0]}).filter(m=>m[1]||m[0]=='Fiq').slice(0,6),
 bars=team.map(m=>`<div class='dx-bar' title='${esc(m[0])}: ${m[2]} of ${m[1]} done'><div class='dx-col'><em data-count='${m[3]}' data-suffix='%'>${m[3]}%</em><i class='${m[3]>=70?'ok':''}' data-h='${Math.max(m[3],4)}'></i></div><div class='dx-who'>${av(m[0])}<span>${esc(m[0])}</span></div></div>`).join(''),
-aiOpen=TK.filter(t=>isAI(t[8])&&t[2]!='done'),aiWait=TK.filter(t=>isAI(t[8])&&(t[2]=='rev'||t[2]=='hold')).length,
-actor=t=>{const r=t.raw||{};return r.aiAt&&isAI(t[8])?t[8]:r.updatedAt&&r.updatedAt!==r.createdAt?(r.updatedBy||t[8]):(r.createdBy||'Fiq')},
-acts=t=>{const r=t.raw||{},a=esc(actor(t));return r.aiAt&&isAI(t[8])?`${a} finished`:r.updatedAt&&r.updatedAt!==r.createdAt?`${a} updated`:`${a} added`},
+actor=t=>{const r=t.raw||{};return r.updatedAt&&r.updatedAt!==r.createdAt?(r.updatedBy||t[8]):(r.createdBy||'Fiq')},
+acts=t=>{const r=t.raw||{},a=esc(actor(t));return r.updatedAt&&r.updatedAt!==r.createdAt?`${a} updated`:`${a} added`},
 ago=iso=>{const m=(Date.now()-Date.parse(iso||''))/6e4;return isNaN(m)?'':m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 return `<div class='dx'>
 <header class='dx-head' style='--i:0'><div><p class='eyebrow'>${longDay(NOW)} · <b id='klClock'>${clock()}</b></p><h1>${hello()}, Fiq</h1><p class='sub'>${open.length} open · ${over.length} overdue · ${active.length} active project${active.length==1?'':'s'} <span class='dx-live'><i></i>Live</span></p></div><div class='acts'>${B('New task','pri')}${B('New project')}</div></header>
@@ -567,9 +519,8 @@ ${card('ok','done','Done this week',doneWk,doneD[6]?doneD[6]+' done today':'Keep
 <section class='dx-sec' style='--i:8'>${sech('Focus now',`<a class='lnk' href='#tasks'>All tasks</a>`)}${focus.map(t=>`<div class='frow'><button class='cb fcheck' data-done='${TK.indexOf(t)}' aria-label='Mark done: ${t[0]}'></button><button class='fmain' data-t='${TK.indexOf(t)}'><span class='nm'>${t[0]}</span><span class='sub'>${pn(t)}</span></button>${dueT(t)}</div>`).join('')||`<p class='sub'>Nothing overdue or due today. Pick something from the board.</p>`}</section>
 <div class='dx-side'>
 <section class='dx-sec' style='--i:9'>${sech('Upcoming')}${up.map(u=>`<div class='dl'><div class='dt'><b>${D(u[0]).getUTCDate()}</b><span>${D(u[0]).toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}</span></div><div><div class='nm'>${u[1]}</div><div class='sub'>${u[2]}</div></div></div>`).join('')||`<p class='sub'>No upcoming deadlines.</p>`}</section>
-<a class='dx-ai' href='#team' style='--i:10'><span class='dx-orbs'>${AIA.map(a=>orbAv(a[0])).join('')}</span><b>AI team this week</b><p>${aiOpen.length} task${aiOpen.length==1?'':'s'} with Amir, Lisa, Zara &amp; Danial · ${aiWait} waiting for your review.</p><span class='btn sm'>Open team</span></a>
 </div></div>
-<section class='dx-sec' style='--i:11'>${sech('Recent activity',`<a class='lnk' href='#tasks'>View all</a>`)}${recent.map(t=>`<button class='dx-act' data-t='${TK.indexOf(t)}'>${av(actor(t))}<span class='grow'><span class='nm'>${acts(t)} <b>${t[0]}</b></span><span class='sub'>${ago(t.raw.updatedAt||t.raw.aiAt||t.raw.createdAt)} · ${pn(t)}</span></span><span class='dx-pill' style='--c:${COLS.find(c=>c[0]==t[2])[2]}'>${COLS.find(c=>c[0]==t[2])[1]}</span></button>`).join('')||`<p class='sub'>No tasks yet.</p>`}</section>
+<section class='dx-sec' style='--i:11'>${sech('Recent activity',`<a class='lnk' href='#tasks'>View all</a>`)}${recent.map(t=>`<button class='dx-act' data-t='${TK.indexOf(t)}'>${av(actor(t))}<span class='grow'><span class='nm'>${acts(t)} <b>${t[0]}</b></span><span class='sub'>${ago(t.raw.updatedAt||t.raw.createdAt)} · ${pn(t)}</span></span><span class='dx-pill' style='--c:${COLS.find(c=>c[0]==t[2])[2]}'>${COLS.find(c=>c[0]==t[2])[1]}</span></button>`).join('')||`<p class='sub'>No tasks yet.</p>`}</section>
 </div>`},
 clients:()=>{if(!CL.length)return head('Clients',SYNC,B('Add client','pri'))+empty('No clients yet','Add your first client, then link projects to them.');const c=CL[S.c],ps=PR.filter(p=>p[1]==S.c);return head('Clients',CL.length+' clients. '+SYNC,B('Add client','pri'))+`<div class='split'><div class='lst'>${CL.map((c,i)=>`<button class='li sel ${i==S.c?'on':''}' data-c='${i}'><span class='mk'>${c[0].slice(-1)}</span><div class='grow'><div class='nm'>${c[0]}</div><div class='sub'>${c[1]}, ${PR.filter(p=>p[1]==i).length} projects</div></div></button>`).join('')}</div>
 <div><div class='pf-h'><span class='mk lg'>${c[0].slice(-1)}</span><div><h2 class='ser'>${c[0]}</h2><div class='sub'>${c[1]}</div></div>${B('Edit client')}${c[5]?`<a class='btn' href='https://${c[5]}' target='_blank' rel='noopener'>Visit website</a>`:''}</div>
@@ -596,32 +547,14 @@ return head('Calendar',title,`<button class='btn sm' aria-label='Previous'>‹</
 
 team:()=>{const own=!!ME&&ME.role==='owner',rl=r=>(ROLE_NAMES.find(x=>x[0]==r)||['','Owner'])[1];
 const people=[{id:'owner',name:'Fiq',role:'owner',active:true},...USERS];
-if(!AIS||Date.now()-AIL>20000)loadAI();const aiSt=AIS&&!AIS.error?(AIS.configured?(AIS.enabled?['st ok','Working']:['st mu','Paused']):['st warn','Set up']):['st mu','…'];
-const aiRows=AIA.map(a=>{const o=TK.filter(x=>x[8]==a[0]&&x[2]!='done').length,w=TK.filter(x=>x[8]==a[0]&&(x[2]=='rev'||x[2]=='hold')).length;
-return`<a class='tr' href='#ai' style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><div style='display:flex;gap:12px;align-items:center;min-width:0'>${orbAv(a[0],'mid')}<div style='min-width:0'><div class='nm'>${esc(a[0])} <span class='tag'>AI</span></div><div class='sub'>${esc(a[1])}${w?' · '+w+' waiting for you':''}</div></div></div><span class='hm'>${esc(a[1])}</span><span class='hm sub'>${o} open</span><span class='${aiSt[0]}'><i></i>${aiSt[1]}</span></a>`}).join('');
-return head('Team',(1+AIA.length+USERS.length)+' members · '+AIA.length+' AI'+(USERS.length?' · '+USERS.length+' staff':'')+(own?'. Tap someone to edit.':''),(own?B('Add staff','pri'):'')+`<a class='btn' href='#ai'>AI settings</a>`)+
+return head('Team',(1+USERS.length)+' member'+(USERS.length?'s · '+USERS.length+' staff':'')+(own?'. Tap someone to edit.':''),own?B('Add staff','pri'):'')+
 `<div class='tbl'><div class='tr th' style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><span>Member</span><span class='hm'>Role</span><span class='hm'>Open tasks</span><span>Status</span></div>${people.map((u,i)=>{const nm=esc(u.name),o=TK.filter(x=>x[5]==nm&&x[2]!='done').length,edit=own&&u.id!=='owner';
-return`<${edit?'button':'div'} class='tr' ${edit?`data-user='${esc(u.id)}'`:''} style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><div style='display:flex;gap:12px;align-items:center;min-width:0'><span class='mk'>${ini(nm)}</span><div style='min-width:0'><div class='nm'>${nm}</div><div class='sub'>${u.id==='owner'?'Signs in through FiqStudio Hub':'@'+esc(u.id)} · ${rl(u.role)}</div></div></div><span class='hm'>${rl(u.role)}</span><span class='hm sub'>${o} open</span><span class='${u.active?'st ok':'st mu'}'><i></i>${u.active?'Active':'Off'}</span></${edit?'button':'div'}>`+(i===0?aiRows:'')}).join('')}</div>
+return`<${edit?'button':'div'} class='tr' ${edit?`data-user='${esc(u.id)}'`:''} style='--c:2fr 1fr 1fr 90px;--m:1fr auto'><div style='display:flex;gap:12px;align-items:center;min-width:0'><span class='mk'>${ini(nm)}</span><div style='min-width:0'><div class='nm'>${nm}</div><div class='sub'>${u.id==='owner'?'Signs in through FiqStudio Hub':'@'+esc(u.id)} · ${rl(u.role)}</div></div></div><span class='hm'>${rl(u.role)}</span><span class='hm sub'>${o} open</span><span class='${u.active?'st ok':'st mu'}'><i></i>${u.active?'Active':'Off'}</span></${edit?'button':'div'}>`}).join('')}</div>
 ${own?'':`<p class='sub' style='margin-top:14px'>Only the owner can add or change staff accounts.</p>`}`},
 
-ai:()=>{if(!AIS||Date.now()-AIL>20000)loadAI();const own=!!ME&&ME.role==='owner',mgr=own||(!!ME&&ME.role==='manager'),s=AIS||{};
-const open=n=>TK.filter(t=>t[8]==n&&t[2]!='done'),inRev=n=>TK.filter(t=>t[8]==n&&(t[2]=='rev'||t[2]=='hold')).length;
-const cost=s.month?((s.month.tokensIn*4+s.month.tokensOut*20)/1e6):0;
-const status=!AIS?`<p class='sub'>Loading…</p>`:s.error?`<p class='aierr'>${esc(s.error)}</p>`:
-`<div class='set'><div><div class='nm'>${s.configured?(s.enabled?'<span class=\"st ok\"><i></i>Working</span>':'<span class=\"st mu\"><i></i>Paused</span>'):'<span class=\"st warn\"><i></i>Not connected</span>'} Claude ${s.model=='claude-opus-5-5'?'Opus 5.5':esc(s.model||'')}</div>
-<div class='sub'>${s.configured?'Anthropic key ending '+esc(s.last4)+' · ':''}Checks for new tasks every 15 minutes${s.lastRun?' · last check '+new Date(s.lastRun.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'}):''}</div>
-<div class='sub'>This month: ${s.month?s.month.runs:0} task${s.month&&s.month.runs==1?'':'s'} done · about US$${cost.toFixed(2)} (RM${(cost*4.45).toFixed(2)}) in Claude usage</div></div></div>
-${own?(!s.configured||AIEDIT?`<div class='set aikey'><label>Anthropic API key<input id='aiKey' type='password' autocomplete='off' placeholder='sk-ant-…'></label>${B('Save key','pri')}</div>
-<p class='sub'>Create a key at console.anthropic.com → API Keys, then paste it here. It is stored encrypted and never shown again. Usage is billed by Anthropic.</p>`
-:`<div class='acts' style='margin-top:10px'>${B(s.enabled?'Pause team':'Start team')}${B('Replace key')}${B('Remove key')}</div>`):`<p class='sub'>Only the owner can connect or pause the AI team.</p>`}`;
-return `<p style='margin-bottom:10px'><a class='sub' href='#team'>‹ Team</a></p>`+head('AI settings','You build the websites. Assign the rest to Amir, Lisa, Zara and Danial, your Claude agents: each result comes back to Review for you to check.',mgr&&s.configured&&s.enabled?B('Run now','pri'):'')+
-`<div class='aiblock'>${status}</div>
-<div class='agents'>${AIA.map(a=>`<div class='agent'><div class='nm'>${orbAv(a[0],'big')}<div><b>${esc(a[0])}</b> <span class='tag'>AI</span><div class='sub'>${esc(a[1])}</div></div></div><p class='sub' style='margin:8px 0'>${esc(a[2])}.</p><div class='sub'>${open(a[0]).length} open · ${inRev(a[0])} waiting for you</div></div>`).join('')}</div>
-<div class='sec'>${sech('How to use',`<span class='sub'>3 steps</span>`)}<ol class='sub' style='line-height:1.8;padding-left:18px;margin:0'><li>Create a task and set <b>Assignee</b> to an AI agent. Put the details in the title, for example “Tulis teks About Us untuk Kedai Kek Ana” for Lisa.</li><li>Within 15 minutes the agent writes the result into the task and moves it to <b>Review</b> (or <b>On Hold</b> with a question for you).</li><li>Open the task, copy the result, and mark it done. Nothing is sent to clients automatically.</li></ol></div>
-<div class='sec'>${sech('Recent work',`<span class='sub'>Last 30</span>`)}${(s.runs||[]).map(r=>`<div class='li'><div><div class='nm'>${esc(r.title)}</div><div class='sub'>${esc(r.agent)} · ${esc(r.detail)}</div></div><span class='${r.result=='done'?'st ok':r.result=='error'?'st warn':'st mu'}'><i></i>${r.result=='done'?'Done':r.result=='error'?'Error':'Question'}</span></div>`).join('')||`<p class='sub'>No work yet.</p>`}</div>`},
 
 reports:()=>{const d=S.rep=='Daily',rk=active.filter(risk),mix=COLS.map(c=>[c[1],TK.filter(t=>t[2]==c[0]).length,c[2]]);
-return head('AI Business Reports','Summaries are written automatically from your projects and tasks.',seg(['Daily','Weekly'],S.rep,'rep'))+
+return head('Business Reports','Summaries are written automatically from your projects and tasks.',seg(['Daily','Weekly'],S.rep,'rep'))+
 `<div class='aiblock'><div class='sh'><h2>${d?'Today, '+fd(NOW):'Week of '+fd(NOW-D(NOW).getUTCDay())}</h2><span class='tag'>Auto summary</span></div>
 <p>${d?`${active.length} websites are in progress and ${over.length} tasks are past due. Clear “${over[0]?over[0][0]:'overdue work'}” first, because it holds up a client review.`:`${TK.filter(t=>t[2]=='done').length} tasks are completed and ${active.filter(p=>p[2]==3).length} project is in review. Delivery looks steady apart from the projects flagged below.`}</p>
 <p>${rk.length?`Delivery risk: ${rk.map(p=>p[0]).join(', ')} ${rk.length>1?'are':'is'} behind where it needs to be for its deadline.`:'No projects are at risk of missing a deadline.'}</p><div class='acts'>${B('Copy summary','sm')}${B('Send to my email','sm')}</div></div>
@@ -632,7 +565,7 @@ return head('AI Business Reports','Summaries are written automatically from your
 settings:()=>{const g=(t,d,r)=>`<div class='sg'><div><b>${t}</b><p>${d}</p></div><div>${r}</div></div>`,tg=(t,d,on)=>`<div class='set'><div><div class='nm'>${t}</div><div class='sub'>${d}</div></div><button class='tg' aria-pressed='${on}' aria-label='${t}'></button></div>`;
 const acct=!ME?'':ME.role==='owner'?`<div class='set'><div><div class='nm'>Signed in as Owner</div><div class='sub'>Through FiqStudio Hub. You have no password here.</div></div>${B('Sign out')}</div>`
 :`<div class='set'><div><div class='nm'>${esc(ME.name)} · ${esc(ME.roleLabel)}</div><div class='sub'>User ID @${esc(ME.id)}</div></div>${B('Sign out')}</div><div class='set' style='display:grid;gap:10px'><label>Current password<input id='cp_cur' type='password' autocomplete='current-password'></label><label>New password (8+ characters)<input id='cp_new' type='password' autocomplete='new-password'></label><div>${B('Change password','pri')}</div></div>`;
-return head('Settings','Workspace preferences')+g('Your account','How you sign in to this app',acct)+g('Workspace','Shown to your team and in reports',`<div class='set'><label style='flex:1'>Workspace name<input value='FIQSTUDIO'></label></div><div class='set'><label style='flex:1'>Time zone<input value='Kuala Lumpur (GMT+8)'></label></div>`)+g('Reports and alerts','Choose what reaches you and when',tg('Daily report at 8:00 am','Receive the AI summary every morning',true)+tg('Overdue task alerts','Notify the assignee when a due date passes',true)+tg('Weekly report on Fridays','Progress summary for every client',false))},
+return head('Settings','Workspace preferences')+g('Your account','How you sign in to this app',acct)+g('Workspace','Shown to your team and in reports',`<div class='set'><label style='flex:1'>Workspace name<input value='FIQSTUDIO'></label></div><div class='set'><label style='flex:1'>Time zone<input value='Kuala Lumpur (GMT+8)'></label></div>`)+g('Reports and alerts','Choose what reaches you and when',tg('Daily report at 8:00 am','Receive the daily summary every morning',true)+tg('Overdue task alerts','Notify the assignee when a due date passes',true)+tg('Weekly report on Fridays','Progress summary for every client',false))},
 };
 // Dashboard motion: count up, grow bars, draw rings and sparklines. Only animates when you arrive on the page.
 function dashMotion(fresh){const root=$('#main .dx');if(!root)return;const still=!fresh||matchMedia('(prefers-reduced-motion: reduce)').matches;if(still)root.classList.add('still');
@@ -644,7 +577,7 @@ root.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,su
 const tick=now=>{const k=Math.min(1,(now-t0)/dur),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=v+suf;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
 function go(){closeM();render()}
 function render(){NOW=klDay();recalc();if(!(S.c>=0&&S.c<CL.length))S.c=0;if(!(S.p>=0&&S.p<PR.length))S.p=0;const k=location.hash.slice(1)||'dashboard',key=V[k]?k:'dashboard';const fresh=key!==LASTKEY;$('#main').innerHTML=V[key]();if(key==='dashboard')dashMotion(fresh);if(key!==LASTKEY){LASTKEY=key;const mm=$('#main');mm.classList.remove('enter');void mm.offsetWidth;mm.classList.add('enter');scrollTo(0,0)}
-$('#nav').innerHTML=PAGES.filter(p=>p[0]!=='ai').map(([id,l])=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg><span class='n'>${l}</span></a>`).join('');
+$('#nav').innerHTML=PAGES.map(([id,l])=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg><span class='n'>${l}</span></a>`).join('');
 $('#tabs').innerHTML=['dashboard','projects','tasks','calendar'].map(id=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg>${PAGES.find(p=>p[0]==id)[1]}</a>`).join('')+`<button class='${['clients','team','ai','reports','settings'].includes(key)?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC.more}'/></svg>More</button>`;
 document.title=PAGES.find(p=>p[0]==key)[1]+' | FIQSTUDIO'}
 document.addEventListener('click',e=>{const m=$('#modal'),T=e.target;if(T==m||T.dataset.x!=null)return closeM();if(m.contains(T)){if(T.closest('a'))closeM();return}
@@ -688,7 +621,7 @@ catch(e){if(e.message==='auth'){showLogin();return}SYNC='Could not reach the ser
 if($('#modal').hidden)render();else PEND=1}
 async function apiJson(url,method,body){try{const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));return r.ok?{ok:true,...d}:{ok:false,error:d.error||'Request failed ('+r.status+')'}}catch(e){return{ok:false,error:'No connection. Try again'}}}
 async function loadUsers(){const r=await apiJson('/api/users','GET');if(r.ok)USERS=r.data||[];
-Object.keys(TEAM).forEach(k=>delete TEAM[k]);TEAM.Fiq=['Fiq','Owner'];AIA.forEach(a=>TEAM[a[0]]=[a[0],a[1]+' (AI)']);USERS.filter(u=>u.active).forEach(u=>{TEAM[u.name]=[u.name,(ROLE_NAMES.find(x=>x[0]==u.role)||['',''])[1]]})}
+Object.keys(TEAM).forEach(k=>delete TEAM[k]);TEAM.Fiq=['Fiq','Owner'];USERS.filter(u=>u.active).forEach(u=>{TEAM[u.name]=[u.name,(ROLE_NAMES.find(x=>x[0]==u.role)||['',''])[1]]})}
 function paintMe(){if(!ME)return;$('#meName').textContent=ME.name;$('#meRole').textContent=ME.role==='owner'?'Owner · via FiqStudio Hub':ME.roleLabel+' · @'+ME.id;$('#meAv').textContent=ME.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();document.body.dataset.role=ME.role}
 async function signOut(){await apiJson('/auth/logout','POST');location.replace('/')}
 function showLogin(){if($('#login'))return;const expired=/[?&]login=expired/.test(location.search);history.replaceState(null,'',location.pathname);

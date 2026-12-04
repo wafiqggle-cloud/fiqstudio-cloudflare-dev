@@ -25,7 +25,8 @@
       "bucket_name": "fiqstudio-files"
     }
   ],
-  // AI Team: Claude agents pick up tasks assigned to them every 15 minutes (ai-team.js).
-  "triggers": { "crons": ["*/15 * * * *"] },
+  // No schedules. The empty list removes the old 15-minute AI team schedule from Cloudflare
+  // (leaving "triggers" out would keep the old schedule running).
+  "triggers": { "crons": [] },
   "observability": { "enabled": true }
 }
