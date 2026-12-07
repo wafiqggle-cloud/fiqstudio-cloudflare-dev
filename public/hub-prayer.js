@@ -23,10 +23,9 @@
     .hub-prayer:hover{transform:translateY(-2px)}
     .hp-icon{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
     .hub-prayer:hover .hp-icon{transform:rotate(-10deg) scale(1.08)}
-    .hp-time{transition:transform .26s cubic-bezier(.34,1.56,.64,1),background-color .2s}
-    .hp-time:hover{transform:translateY(-2px)}
-    .hp-time.is-next{background:#B8431B!important;border-color:#B8431B!important;color:#fff}
-    .hp-time.is-next p{color:#fff!important}
+    .hp-time{transition:color .2s,border-color .2s}
+        .hp-time.is-next{border-top:2px solid #B8431B!important;color:#B8431B}.dark .hp-time.is-next{border-top-color:#E07A4F!important;color:#E07A4F}
+    .hp-time.is-next p{color:inherit!important}
     .hp-time.is-past{opacity:.55}
     .hp-ring{animation:hpRing 1.2s ease-in-out infinite}
     @keyframes hpRing{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-6deg)}}
