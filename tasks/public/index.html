@@ -369,6 +369,63 @@ body[data-role="staff"] [data-act="New project"],body[data-role="staff"] [data-a
 .theme-btn.sm + .hub-link.sm{margin-left:0}
 @media (min-width:821px) and (max-width:1100px){.theme-btn{justify-content:center}.bento{grid-template-columns:repeat(6,minmax(0,1fr))}.hero,.focus,.projs{grid-column:span 6}.stat,.mixt,.upc,.rec{grid-column:span 3}.rec{grid-column:span 6}}
 @media (max-width:820px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hero,.focus,.projs,.mixt,.upc,.rec{grid-column:span 2}.hero{grid-row:auto}.stat{grid-column:span 1;padding:14px 16px}.stat b{font-size:30px}.hero h1{font-size:24px}.clock{font-size:34px}.tile{padding:16px}.prow2{grid-template-columns:minmax(0,1fr) 96px}}
+/* Drag a task: board cards and calendar chips */
+.card,.cal em[data-t]{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cal em[data-t]{cursor:grab}
+.dragging,.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.dragsrc{opacity:.35}
+.dragghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;margin:0!important;box-shadow:0 18px 40px -16px rgba(28,25,23,.45);transform-origin:20px 20px;transition:box-shadow .2s}
+.dragghost .ddate{display:block;margin-top:6px;font:600 11px var(--body,inherit);color:var(--acc)}
+.col.dropon{background:var(--accb);border-color:var(--acc)}
+.coltabs button.dropon{color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}
+.cal [data-day].dropon{background:var(--accb)}
+.card.landed{animation:tmLand .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes tmLand{0%{transform:scale(.96);box-shadow:0 0 0 2px var(--acc)}100%{transform:none;box-shadow:0 0 0 0 transparent}}
+.dhint{margin:-4px 0 10px;font-size:12px}.dhint .ph{display:none}
+@media (max-width:820px){.dhint .pc{display:none}.dhint .ph{display:inline}.sortb.hm{display:none}}
+/* Column counts roll to the new number */
+.roll{display:inline-flex;flex-direction:column;height:1.25em;line-height:1.25em;overflow:hidden;vertical-align:bottom}
+.roll i{font-style:normal;animation:tmRoll .55s cubic-bezier(.2,.8,.2,1) forwards}
+.roll.dn i{transform:translateY(-100%);animation-name:tmRollDn}
+@keyframes tmRoll{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+@keyframes tmRollDn{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+/* Task table: sort, pick rows, act on many */
+.tbl-pick .tr{cursor:pointer}
+.tbl-pick .tr.picked{background:var(--accb)}
+.pick{display:grid;place-items:center;width:36px;min-height:36px;cursor:pointer}
+.pick input{width:18px;height:18px;accent-color:var(--acc);cursor:pointer}
+.sortb{display:inline-flex;align-items:center;gap:4px;font:inherit;color:inherit;text-align:left;min-height:32px;cursor:pointer}
+.sortb:hover,.sortb.on{color:var(--ink)}.sortb i{font-style:normal;color:var(--acc);min-width:.8em}
+.bulk{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line2);border-radius:12px;background:var(--surf);box-shadow:0 10px 30px -18px rgba(28,25,23,.4);animation:tmBulk .3s cubic-bezier(.2,.8,.2,1)}
+.bulk b{margin-right:auto;font-size:14px}
+.bulk select{min-height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--surf);color:var(--ink);padding:0 8px;font:inherit}
+.bulk .danger{color:var(--bad)}
+@keyframes tmBulk{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* Project roadmap */
+.tl .sh{align-items:center}
+.tlx{overflow-x:auto;padding-bottom:6px}
+.tlgrid{position:relative;min-width:640px}
+.tlhead,.tlrow{display:grid;grid-template-columns:minmax(150px,220px) 1fr;align-items:center}
+.tlhead{height:30px;border-bottom:1px solid var(--line)}
+.tlrow{min-height:52px;border-bottom:1px solid var(--line)}
+.tlname{min-width:0;padding-right:12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tlname .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlname .sub{font-size:12px}
+@media (max-width:820px){.tlhead,.tlrow{grid-template-columns:120px 1fr}}
+.tltrack,.tlticks{position:relative;height:100%;overflow:hidden}
+.tltrack{height:52px}
+.tlticks span{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding:6px 0 0 6px;font-size:11px;color:var(--mute);white-space:nowrap;animation:tmFade .4s ease}
+.tlticks span.mn{border-left-style:dashed;padding:0}
+@keyframes tmFade{from{opacity:0}to{opacity:1}}
+.tlbar{position:absolute;top:12px;height:28px;left:0;width:0;border-radius:8px;background:var(--accb);border:1px solid var(--acc);overflow:hidden;display:flex;align-items:center;padding:0 10px;font:600 12px var(--body,inherit);color:var(--ink);cursor:pointer;text-align:left;transition:left .65s cubic-bezier(.2,.8,.2,1),width .65s cubic-bezier(.2,.8,.2,1)}
+.tlbar i{position:absolute;inset:0 auto 0 0;width:var(--pg);background:var(--acc);opacity:.22}
+.tlbar span{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlbar.k{background:color-mix(in srgb,var(--ok) 14%,transparent);border-color:var(--ok)}.tlbar.k i{background:var(--ok)}
+.tlbar.w{border-color:var(--bad)}
+.tlbar.cut{border-top-left-radius:0;border-bottom-left-radius:0;border-left-style:dashed}
+.tlbar:hover{filter:brightness(.97)}
+.tlnow{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--acc);pointer-events:none;transition:left .65s cubic-bezier(.2,.8,.2,1)}
+.tlnow span{position:absolute;top:4px;left:4px;font:700 10px var(--body,inherit);color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.tlkey{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--mute)}.tlkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--acc);background:var(--accb)}.tlkey .k i{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.tlkey .w i{border-color:var(--bad)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rip{display:none}}
 
 .pwrow{display:flex;gap:8px;align-items:stretch}.pwrow input{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}.pwrow .btn{flex:none}
@@ -443,7 +500,7 @@ if(S.pid){const i=pi(S.pid);if(i>=0){S.p=i;S.pid=0}}
 const delBtn=`<button type='button' class='btn' data-del style='margin-right:auto;color:var(--bad)'>Delete</button>`;
 const armDel=fn=>{const d=$('#modal [data-del]');d.onclick=()=>{if(d.dataset.armed){closeM();fn()}else{d.dataset.armed='1';d.textContent='Click again to delete'}}};
 const empty=(t,d)=>`<div class='sec'><div class='nm'>${t}</div><p class='sub'>${d}</p></div>`;
-let S={p:0,c:0,rep:'Daily',view:'Board',cal:'Month',off:0,col:'todo'},FILES={},tT;
+let S={p:0,c:0,rep:'Daily',view:'Board',cal:'Month',off:0,col:'todo',pv:'Details',scale:'m',sort:{k:'due',d:1},sel:new Set()},FILES={},tT;
 const DEF=['Project brief.pdf','Wireframes.fig','Content draft.docx'];
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200)};
 const closeM=()=>{$('#modal').hidden=true;if(PEND){PEND=0;render()}};
@@ -473,7 +530,7 @@ const A={
 'Upload':()=>$('#up').click(),'Edit client':()=>CL[S.c]&&clientM(S.c),'Edit project':()=>PR[S.p]&&projM(S.p),
 'Copy summary':()=>{const t=[...document.querySelectorAll('.aiblock p')].map(p=>p.innerText).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Summary copied'),()=>toast('Copy is blocked here. Select the text instead'))},
 'Send to my email':()=>{location.href='mailto:?subject='+encodeURIComponent('FIQSTUDIO '+S.rep+' report')+'&body='+encodeURIComponent([...document.querySelectorAll('.aiblock p')].map(p=>p.innerText).join('\n\n'))},
-Board:()=>{S.view='Board';go()},List:()=>{S.view='List';go()},Month:()=>{S.cal='Month';S.off=0;go()},Week:()=>{S.cal='Week';S.off=0;go()},Today:()=>{S.off=0;go()},'‹':()=>{S.off--;go()},'›':()=>{S.off++;go()},
+Board:()=>{S.view='Board';go()},List:()=>{S.view='List';go()},Details:()=>{S.pv='Details';go()},Timeline:()=>{S.pv='Timeline';go()},Month:()=>{S.cal='Month';S.off=0;go()},Week:()=>{S.cal='Week';S.off=0;go()},Today:()=>{S.off=0;go()},'‹':()=>{S.off--;go()},'›':()=>{S.off++;go()},
 More:()=>{const m=$('#modal');m.innerHTML=`<div class='sheet' role='dialog' aria-label='More'><h2>More</h2>${PAGES.filter(p=>['clients','team','reports','settings'].includes(p[0])).map(p=>`<a class='li' href='#${p[0]}'>${p[1]}</a>`).join('')}</div>`;m.hidden=false}};
 const head=(t,s,a='')=>`<div class='ph'><div><h1>${t}</h1><p>${s}</p></div><div class='acts'>${a}</div></div>`;
 const B=(t,c='')=>`<button class='btn ${c}' data-act='${t}'>${t}</button>`;
@@ -527,20 +584,20 @@ clients:()=>{if(!CL.length)return head('Clients',SYNC,B('Add client','pri'))+emp
 <dl class='kv'><div><dt>Contact</dt><dd>${c[2]}</dd></div><div><dt>Email</dt><dd><a href='mailto:${c[3]}'>${c[3]}</a></dd></div><div><dt>Phone</dt><dd>${c[4]}</dd></div><div><dt>Website</dt><dd>${c[5]?`<a href='https://${c[5]}' target='_blank' rel='noopener'>${c[5]}</a>`:'No website yet'}</dd></div></dl>
 ${sech('Projects',`<span class='sub'>${ps.length}</span>`)}${ps.length?`<div class='tbl'>${pth}${ps.map(p=>prow(p,0)).join('')}</div>`:`<p class='sub'>No projects yet. Create one from the Projects page.</p>`}</div></div>`},
 
-projects:()=>{if(!PR.length)return head('Projects',SYNC,B('New project','pri'))+empty('No projects yet','Create a project, pick its client, and track its stage and progress here.');const p=PR[S.p],c=CLx(p[1]),ms=['Brief signed off','Design approved','Build complete','Client sign-off'],dn_=ms.filter((m,i)=>p[2]>i||p[3]>=100).length;return head('Projects',active.length+' in progress, '+done.length+' launched. '+SYNC,B('New project','pri'))+`<div class='split'><div class='lst'>${PR.map((p,i)=>`<button class='li sel ${i==S.p?'on':''}' data-p='${i}'>${th(p)}<div class='grow'><div class='nm'>${p[0]}</div><div class='sub'>${CLx(p[1])[0]}</div><div class='pg' style='margin-top:6px'>${bar(p)}<b>${p[3]}%</b></div></div></button>`).join('')}</div>
+projects:()=>{if(!PR.length)return head('Projects',SYNC,B('New project','pri'))+empty('No projects yet','Create a project, pick its client, and track its stage and progress here.');const p=PR[S.p],c=CLx(p[1]),ms=['Brief signed off','Design approved','Build complete','Client sign-off'],dn_=ms.filter((m,i)=>p[2]>i||p[3]>=100).length;if(S.pv=='Timeline')return head('Projects',active.length+' in progress, '+done.length+' launched. '+SYNC,seg(['Details','Timeline'],S.pv)+B('New project','pri'))+timeline();return head('Projects',active.length+' in progress, '+done.length+' launched. '+SYNC,seg(['Details','Timeline'],S.pv)+B('New project','pri'))+`<div class='split'><div class='lst'>${PR.map((p,i)=>`<button class='li sel ${i==S.p?'on':''}' data-p='${i}'>${th(p)}<div class='grow'><div class='nm'>${p[0]}</div><div class='sub'>${CLx(p[1])[0]}</div><div class='pg' style='margin-top:6px'>${bar(p)}<b>${p[3]}%</b></div></div></button>`).join('')}</div>
 <div><div class='sh' style='align-items:flex-start'><div><h2 class='ser'>${p[0]}</h2><div class='sub'>${c[0]}, due ${fd(p[4])}</div></div><div class='acts'>${stat(p)}${B('Edit project','sm')}</div></div><div class='pvw'>${th(p,'lg')}<dl class='pvk'><div><dt>Client</dt><dd>${c[0]}</dd></div><div><dt>Deadline</dt><dd>${fd(p[4])}</dd></div><div><dt>Stage</dt><dd>${p[3]>=100?'Launched':ST[p[2]]}</dd></div><div><dt>Progress</dt><dd>${p[3]}%</dd></div></dl></div>${trk(p)}
 <div class='ws2'><div>${sech('Milestones',`<span class='sub'>${dn_} of ${ms.length} complete</span>`)}${ms.map((m,i)=>{const d=p[2]>i||p[3]>=100;return`<div class='ms'><span class='cb ${d?'d':''}'>${d?'✓':''}</span><span>${m}</span><span class='sub'>${fd(Math.max(8,p[4]-(3-i)*7))}</span></div>`}).join('')}
 <div style='margin-top:20px'>${sech('Progress',`<b>${p[3]}%</b>`)}${bar(p)}</div></div>
 <div>${sech('Files',B('Upload','sm'))}${(FILES[S.p]||DEF).map(f=>`<div class='ms' style='grid-template-columns:44px 1fr'><span class='ft'>${f.split('.').pop()}</span><span>${f.slice(0,f.lastIndexOf('.'))}</span></div>`).join('')}
 <div style='margin-top:20px'>${sech('Client')}<div class='ms' style='grid-template-columns:1fr auto'><span class='nm'>${c[0]}</span><a class='lnk' href='#clients' data-c='${p[1]}'>Open profile</a></div><div class='ms' style='grid-template-columns:1fr'><span class='sub'>${c[2]}, ${c[3]}</span></div></div></div></div></div></div>`},
 
-tasks:()=>{const cnt=k=>TK.filter(t=>t[2]==k).length;return head('Tasks',TK.length+' tasks across '+active.length+' active projects. '+SYNC,seg(['Board','List'],S.view)+B('New task','pri'))+(S.view=='List'?`<div class='tbl'><div class='tr th' style='--c:2fr 1.3fr 1fr 80px 90px 40px;--m:1fr auto'><span>Task</span><span class='hm'>Project</span><span class='hm'>Status</span><span class='hm'>Priority</span><span>Due</span><span class='hm'></span></div>${TK.map((t,i)=>`<button class='tr' data-t='${i}' style='--c:2fr 1.3fr 1fr 80px 90px 40px;--m:1fr auto'><div class='nm'>${t[0]}<div class='sub hmx'>${pn(t)}</div></div><span class='hm sub'>${pn(t)}</span><span class='hm'>${COLS.find(c=>c[0]==t[2])[1]}</span><span class='hm cm'>${pri(t[3])}${t[3]}</span>${dueT(t)}<span class='hm'>${av(t[5])}</span></button>`).join('')}</div>`:
-`<div class='coltabs'>${COLS.map(([k,n])=>`<button data-col='${k}' class='${k==S.col?'on':''}'>${n} ${cnt(k)}</button>`).join('')}</div><div class='board'>${COLS.map(([k,n,c0])=>`<div class='col ${k==S.col?'on':''}'><h3 style='--c0:${c0}'>${n}<span>${cnt(k)}</span></h3>${!TK.length&&k=='todo'?`<p class='sub'>No tasks yet. Use New task to add the first one.</p>`:''}${TK.map((t,i)=>t[2]==k?`<div class='card' data-t='${i}' tabindex='0'><div class='nm'>${t[0]}</div><div class='sub'>${pn(t)}</div><div class='cm'>${pri(t[3])}<span>${t[3]}</span><span>${dueT(t)}</span>${av(t[5])}</div></div>`:'').join('')}</div>`).join('')}</div>`)},
+tasks:()=>{const cnt=k=>TK.filter(t=>t[2]==k).length;return head('Tasks',TK.length+' tasks across '+active.length+' active projects. '+SYNC,seg(['Board','List'],S.view)+B('New task','pri'))+(S.view=='List'?taskTable():
+`<div class='coltabs'>${COLS.map(([k,n])=>`<button data-col='${k}' class='${k==S.col?'on':''}'>${n} <span data-cnt='${k}'>${cnt(k)}</span></button>`).join('')}</div>${TK.length?`<p class='sub dhint'><span class='pc'>Drag a card to another column to move it.</span><span class='ph'>Hold a card, then drop it on a tab above.</span></p>`:''}<div class='board'>${COLS.map(([k,n,c0])=>`<div class='col ${k==S.col?'on':''}' data-drop='${k}'><h3 style='--c0:${c0}'>${n}<span data-cnt='${k}'>${cnt(k)}</span></h3>${!TK.length&&k=='todo'?`<p class='sub'>No tasks yet. Use New task to add the first one.</p>`:''}${TK.map((t,i)=>t[2]==k?`<div class='card' data-t='${i}' tabindex='0'><div class='nm'>${t[0]}</div><div class='sub'>${pn(t)}</div><div class='cm'>${pri(t[3])}<span>${t[3]}</span><span>${dueT(t)}</span>${av(t[5])}</div></div>`:'').join('')}</div>`).join('')}</div>`)},
 
 calendar:()=>{const wk=S.cal=='Week',B0=Date.UTC(2026,10,1),s=wk?Date.UTC(2026,10,NOW-D(NOW).getUTCDay()+7*S.off):Date.UTC(D(NOW).getUTCFullYear(),D(NOW).getUTCMonth()+S.off,1),sd=new Date(s),len=wk?7:new Date(Date.UTC(sd.getUTCFullYear(),sd.getUTCMonth()+1,0)).getUTCDate(),lead=wk?0:sd.getUTCDay();
 let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class='h'>${d}</div>`).join(''),ag='';for(let i=0;i<lead;i++)h+=`<div class='o'></div>`;
-for(let i=0;i<len;i++){const t=s+i*864e5,n=Math.round((t-B0)/864e5)+1,dt=new Date(t),ev=[...TK.filter(x=>x[4]==n&&x[2]!='done').map(x=>[x[0],late(x)?'late':'']),...active.filter(p=>p[4]==n).map(p=>[p[0]+' due','pj'])];
-h+=`<div class='${n==NOW?'td':''}'><b>${dt.getUTCDate()}</b>${ev.map(e=>`<em class='${e[1]}'>${e[0]}</em>`).join('')}</div>`;
+for(let i=0;i<len;i++){const t=s+i*864e5,n=Math.round((t-B0)/864e5)+1,dt=new Date(t),ev=[...TK.filter(x=>x[4]==n&&x[2]!='done').map(x=>[x[0],late(x)?'late':'',TK.indexOf(x)]),...active.filter(p=>p[4]==n).map(p=>[p[0]+' due','pj',-1])];
+h+=`<div class='${n==NOW?'td':''}' data-day='${n}'><b>${dt.getUTCDate()}</b>${ev.map(e=>`<em class='${e[1]}' ${e[2]>=0?`data-t='${e[2]}' tabindex='0'`:''}>${e[0]}</em>`).join('')}</div>`;
 if(ev.length)ag+=`<div class='dl'><div class='dt'><b>${dt.getUTCDate()}</b><span>${wd(n)}</span></div><div>${ev.map(e=>`<div class='ev ${e[1]}'>${e[0]}</div>`).join('')}</div></div>`}
 const title=wk?'Week of '+fd(Math.round((s-B0)/864e5)+1):sd.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
 return head('Calendar',title,`<button class='btn sm' aria-label='Previous'>‹</button><button class='btn sm'>Today</button><button class='btn sm' aria-label='Next'>›</button>`+seg(['Month','Week'],S.cal))+`<div class='cal ${wk?'wk':''}'>${h}</div><div class='agenda'>${ag||`<p class='sub'>No deadlines in this period.</p>`}</div>`},
@@ -576,7 +633,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{root.querySelectorAll('[dat
 root.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,suf=el.dataset.suffix||'',t0=performance.now(),dur=900;if(!to)return;el.textContent='0'+suf;
 const tick=now=>{const k=Math.min(1,(now-t0)/dur),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=v+suf;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
 function go(){closeM();render()}
-function render(){NOW=klDay();recalc();if(!(S.c>=0&&S.c<CL.length))S.c=0;if(!(S.p>=0&&S.p<PR.length))S.p=0;const k=location.hash.slice(1)||'dashboard',key=V[k]?k:'dashboard';const fresh=key!==LASTKEY;$('#main').innerHTML=V[key]();if(key==='dashboard')dashMotion(fresh);if(key!==LASTKEY){LASTKEY=key;const mm=$('#main');mm.classList.remove('enter');void mm.offsetWidth;mm.classList.add('enter');scrollTo(0,0)}
+function render(){NOW=klDay();recalc();if(!(S.c>=0&&S.c<CL.length))S.c=0;if(!(S.p>=0&&S.p<PR.length))S.p=0;const k=location.hash.slice(1)||'dashboard',key=V[k]?k:'dashboard';const fresh=key!==LASTKEY;$('#main').innerHTML=V[key]();if(key==='dashboard')dashMotion(fresh);if(key==='projects'&&$('#tl'))tlLayout(fresh);if(key!==LASTKEY){LASTKEY=key;const mm=$('#main');mm.classList.remove('enter');void mm.offsetWidth;mm.classList.add('enter');scrollTo(0,0)}
 $('#nav').innerHTML=PAGES.map(([id,l])=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg><span class='n'>${l}</span></a>`).join('');
 $('#tabs').innerHTML=['dashboard','projects','tasks','calendar'].map(id=>`<a href='#${id}' class='${id==key?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC[id]}'/></svg>${PAGES.find(p=>p[0]==id)[1]}</a>`).join('')+`<button class='${['clients','team','ai','reports','settings'].includes(key)?'on':''}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${IC.more}'/></svg>More</button>`;
 document.title=PAGES.find(p=>p[0]==key)[1]+' | FIQSTUDIO'}
@@ -590,6 +647,67 @@ const g=T.closest('.tg');if(g){g.setAttribute('aria-pressed',g.getAttribute('ari
 const b=T.closest('button'),a=b&&A[b.textContent.trim()];a&&a()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')closeM();if(e.key=='Enter'&&e.target.dataset&&e.target.dataset.t!=null)taskM(+e.target.dataset.t)});
 $('#up').addEventListener('change',e=>{const f=e.target.files[0];if(f){(FILES[S.p]=FILES[S.p]||[...DEF]).push(f.name);toast(f.name+' uploaded');go()}e.target.value=''});
+// ---------- Drag a task (board card or calendar chip), sort and act on many, project roadmap ----------
+let DRAG=null,DRAGGED=0;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const counts=()=>Object.fromEntries(COLS.map(c=>[c[0],TK.filter(t=>t[2]==c[0]).length]));
+function rollCounts(old){if(calm())return;document.querySelectorAll('[data-cnt]').forEach(el=>{const k=el.dataset.cnt,o=old[k],n=+el.textContent;if(o==null||o==n)return;el.innerHTML=n>o?`<span class='roll'><i>${o}</i><i>${n}</i></span>`:`<span class='roll dn'><i>${n}</i><i>${o}</i></span>`;setTimeout(()=>{el.textContent=n},700)})}
+function dragStart(d,x,y){const r=d.src.getBoundingClientRect(),g=d.src.cloneNode(true);g.classList.add('dragghost');g.removeAttribute('data-t');g.style.width=r.width+'px';d.dx=x-r.left;d.dy=y-r.top;document.body.appendChild(g);d.ghost=g;d.src.classList.add('dragsrc');document.body.classList.add('dragging');if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}dragMove(d,x,y)}
+function dragMove(d,x,y){d.ghost.style.transform=`translate(${x-d.dx}px,${y-d.dy}px) scale(1.03)`;const el=document.elementFromPoint(x,y),tg=el&&el.closest(d.cal?'.cal [data-day]':'[data-drop],.coltabs button[data-col]');if(tg!==d.over){if(d.over)d.over.classList.remove('dropon');d.over=tg;if(tg)tg.classList.add('dropon')}
+if(d.cal){let l=d.ghost.querySelector('.ddate');if(!l){l=document.createElement('span');l.className='ddate';d.ghost.appendChild(l)}l.textContent=tg?'→ '+wd(+tg.dataset.day)+', '+fd(+tg.dataset.day):''}
+const bd=$('.board');if(bd&&!d.cal){const r=bd.getBoundingClientRect();if(x>r.right-60)bd.scrollLeft+=14;else if(x<r.left+60)bd.scrollLeft-=14}}
+function dragEnd(drop){const d=DRAG;DRAG=null;if(!d)return;clearTimeout(d.timer);if(!d.ghost)return;DRAGGED=Date.now();d.ghost.remove();d.src.classList.remove('dragsrc');document.body.classList.remove('dragging');const tg=d.over;if(tg)tg.classList.remove('dropon');if(!drop||!tg)return;
+const t=d.t,stamp=now();if(d.cal){const n=+tg.dataset.day;if(n==t[4])return;put('tasks',t[6],{...t.raw,due:iso(n),updatedAt:stamp});toast('Due '+wd(n)+', '+fd(n));return go()}
+const k=tg.dataset.drop||tg.dataset.col;if(k==t[2])return;const old=counts();put('tasks',t[6],{...t.raw,status:k,updatedAt:stamp});toast('Moved to '+COLS.find(c=>c[0]==k)[1]);go();rollCounts(old);
+const i=TK.findIndex(x=>x[6]==t[6]),c=document.querySelector(`.card[data-t='${i}']`);if(c&&!calm())c.classList.add('landed')}
+document.addEventListener('pointerdown',e=>{if(e.button>0||!$('#modal').hidden||e.target.closest('.pick'))return;const src=e.target.closest('.card[data-t],.cal em[data-t]');if(!src)return;const t=TK[+src.dataset.t];if(!t||!can('tasks','PUT'))return;
+DRAG={src,t,x:e.clientX,y:e.clientY,cal:src.tagName=='EM',touch:e.pointerType!='mouse'};
+// Touch: hold still for a moment to pick a card up, so a normal swipe still scrolls.
+if(DRAG.touch)DRAG.timer=setTimeout(()=>{if(DRAG&&!DRAG.ghost)dragStart(DRAG,DRAG.x,DRAG.y)},320)});
+addEventListener('pointermove',e=>{const d=DRAG;if(!d)return;if(!d.ghost){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<(d.touch?10:6))return;if(d.touch){dragEnd(false);return}dragStart(d,e.clientX,e.clientY)}else dragMove(d,e.clientX,e.clientY)});
+addEventListener('pointerup',()=>dragEnd(true));addEventListener('pointercancel',()=>dragEnd(false));
+document.addEventListener('touchmove',e=>{if(DRAG&&DRAG.ghost)e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&DRAG)dragEnd(false)});
+
+// Task table
+function taskTable(){const key={task:t=>t[7].toLowerCase(),project:t=>pn(t).toLowerCase(),status:t=>COLS.findIndex(c=>c[0]==t[2]),priority:t=>PRI.indexOf(t[3]),due:t=>t[4]},f=key[S.sort.k]||key.due;
+[...S.sel].forEach(id=>{if(!TK.some(t=>t[6]==id))S.sel.delete(id)});
+const rows=TK.map((t,i)=>[t,i]).sort((a,b)=>{const x=f(a[0]),y=f(b[0]);return(x<y?-1:x>y?1:0)*S.sort.d||a[0][4]-b[0][4]}),all=TK.length>0&&S.sel.size==TK.length,cols='--c:36px 2fr 1.3fr 1fr 96px 92px 40px;--m:36px 1fr auto';
+const th=(k,l,c='')=>`<button class='sortb ${c} ${S.sort.k==k?'on':''}' data-sort='${k}' aria-label='Sort by ${l}'>${l}<i aria-hidden='true'>${S.sort.k==k?(S.sort.d>0?'↑':'↓'):''}</i></button>`;
+const bar=S.sel.size?`<div class='bulk' role='region' aria-label='Selected tasks'><b>${S.sel.size} selected</b><button class='btn sm' data-bulk='done'>Mark done</button><select data-bulkmove aria-label='Move selected tasks to'><option value=''>Move to…</option>${COLS.map(c=>`<option value='${c[0]}'>${c[1]}</option>`).join('')}</select>${can('tasks','DELETE')?`<button class='btn sm danger' data-bulk='del'>Delete</button>`:''}<button class='btn sm' data-bulk='clear'>Clear</button></div>`:'';
+return bar+`<div class='tbl tbl-pick'><div class='tr th' style='${cols}'><label class='pick'><input type='checkbox' data-pickall ${all?'checked':''} aria-label='Select all tasks'></label>${th('task','Task')}${th('project','Project','hm')}${th('status','Status','hm')}${th('priority','Priority','hm')}${th('due','Due')}<span class='hm'></span></div>${rows.map(([t,i])=>{const on=S.sel.has(t[6]);return`<div class='tr ${on?'picked':''}' data-t='${i}' tabindex='0' role='button' style='${cols}'><label class='pick'><input type='checkbox' data-pick='${esc(t[6])}' ${on?'checked':''} aria-label='Select ${t[0]}'></label><div class='nm'>${t[0]}<div class='sub hmx'>${pn(t)}</div></div><span class='hm sub'>${pn(t)}</span><span class='hm'>${COLS.find(c=>c[0]==t[2])[1]}</span><span class='hm cm'>${pri(t[3])}${t[3]}</span>${dueT(t)}<span class='hm'>${av(t[5])}</span></div>`}).join('')||`<p class='sub' style='padding:14px 0'>No tasks yet. Use New task to add the first one.</p>`}</div>`}
+function bulk(kind,val){const ids=[...S.sel];if(!ids.length)return;
+if(kind=='clear'){S.sel.clear();return go()}
+if(kind=='del'){if(!can('tasks','DELETE'))return deny();const b=$('[data-bulk="del"]');if(b&&!b.dataset.armed){b.dataset.armed='1';b.textContent='Click again to delete '+ids.length;return}ids.forEach(id=>del('tasks',id));toast(ids.length+' task'+(ids.length>1?'s':'')+' deleted');S.sel.clear();return go()}
+const st=kind=='done'?'done':val;if(!st||!can('tasks','PUT'))return st&&deny();const stamp=now();ids.forEach(id=>{const b=RAW.tasks.get(id);if(b)put('tasks',id,{...b,status:st,updatedAt:stamp})});toast(ids.length+' task'+(ids.length>1?'s':'')+' moved to '+COLS.find(c=>c[0]==st)[1]);S.sel.clear();go()}
+document.addEventListener('change',e=>{const t=e.target;
+if(t.matches('[data-pick]')){t.checked?S.sel.add(t.dataset.pick):S.sel.delete(t.dataset.pick);return go()}
+if(t.matches('[data-pickall]')){if(t.checked)TK.forEach(x=>S.sel.add(x[6]));else S.sel.clear();return go()}
+if(t.matches('[data-bulkmove]')&&t.value)bulk('move',t.value)});
+
+// Project roadmap: bars from start to deadline; Month/Quarter changes the scale and the bars stretch to fit.
+const tlStart=p=>{const c=p.raw&&p.raw.createdAt;let s=c&&/^\d{4}-\d{2}-\d{2}/.test(c)?dn(c.slice(0,10)):p[4]-30;if(s>p[4]-3)s=p[4]-14;return s};
+function timeline(){const rows=PR.map((p,i)=>[p,i]).sort((a,b)=>tlStart(a[0])-tlStart(b[0]));
+return `<div class='sec tl'><div class='sh'><h2>Roadmap</h2><span class='seg'><button data-scale='m' class='${S.scale!='q'?'on':''}'>Month</button><button data-scale='q' class='${S.scale=='q'?'on':''}'>Quarter</button></span></div>
+<div class='tlx'><div class='tlgrid' id='tl'><div class='tlhead'><span class='sub'>Project</span><div class='tlticks' aria-hidden='true'></div></div>
+${rows.map(([p,i])=>{const s=tlStart(p),st=p[3]>=100?'k':p[4]<NOW?'w':'';return`<div class='tlrow'><button class='tlname' data-tlp='${i}'><div class='nm'>${p[0]}</div><div class='sub'>${CLx(p[1])[0]}</div></button><div class='tltrack'><button class='tlbar ${st}' data-tlp='${i}' data-s='${s}' data-e='${p[4]}' style='--pg:${p[3]}%' aria-label='${p[0]}: ${fd(s)} to ${fd(p[4])}, ${p[3]}% done'><i></i><span>${p[0]} · ${p[3]}%</span></button></div></div>`}).join('')}
+<div class='tlnow' aria-hidden='true'><span>Today</span></div></div></div>
+<div class='tlkey'><span><i></i>In progress</span><span class='k'><i></i>Launched</span><span class='w'><i></i>Past deadline</span></div></div>`}
+function tlLayout(first){const g=$('#tl');if(!g)return;const q=S.scale=='q',a=q?NOW-14:NOW-7,b=q?NOW+77:NOW+28,sp=b-a,pc=n=>(n-a)/sp*100,off=g.querySelector('.tlticks').getBoundingClientRect().left-g.getBoundingClientRect().left;
+let tk='';for(let n=a;n<=b;n++){const d=D(n);if(q?d.getUTCDate()==1:d.getUTCDay()==1)tk+=`<span style='left:${pc(n)}%'>${Math.abs(n-NOW)<(q?7:3)?'':q?d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'}):fd(n)}</span>`;else if(q&&d.getUTCDay()==1)tk+=`<span class='mn' style='left:${pc(n)}%'></span>`}
+g.querySelector('.tlticks').innerHTML=tk;
+const nw=g.querySelector('.tlnow');nw.style.left=`calc(${off}px + (100% - ${off}px) * ${pc(NOW+.5)/100})`;
+g.querySelectorAll('.tlbar').forEach(el=>{const s=+el.dataset.s,e=+el.dataset.e,L=Math.max(0,pc(s)),W=Math.max(1.5,Math.min(100,pc(e+1))-L);el.classList.toggle('cut',pc(s)<0);el.style.left=L+'%';if(first&&!calm()){el.style.transition='none';el.style.width='0';void el.offsetWidth;el.style.transition='';requestAnimationFrame(()=>{el.style.width=W+'%'})}else el.style.width=W+'%'})}
+
+// Clicks for the parts above (before the main click handler: a drag must not also open the task).
+document.addEventListener('click',e=>{const T=e.target;
+if(Date.now()-DRAGGED<400){e.stopImmediatePropagation();e.preventDefault();return}
+if(T.closest('.pick')){e.stopImmediatePropagation();return}
+const so=T.closest('[data-sort]');if(so){e.stopImmediatePropagation();const k=so.dataset.sort;S.sort=S.sort.k==k?{k,d:-S.sort.d}:{k,d:1};return go()}
+const bk=T.closest('[data-bulk]');if(bk){e.stopImmediatePropagation();return bulk(bk.dataset.bulk)}
+const sc=T.closest('[data-scale]');if(sc){e.stopImmediatePropagation();S.scale=sc.dataset.scale;document.querySelectorAll('[data-scale]').forEach(b=>b.classList.toggle('on',b===sc));return tlLayout(false)}
+const tp=T.closest('[data-tlp]');if(tp){e.stopImmediatePropagation();S.p=+tp.dataset.tlp;S.pv='Details';return go()}},true);
+addEventListener('resize',()=>{if($('#tl'))tlLayout(false)});
 addEventListener('hashchange',go);go();
 document.addEventListener('click',e=>{const d=e.target.closest('[data-done]');if(!d)return;e.stopPropagation();const t=TK[+d.dataset.done];if(!t)return;d.classList.add('d');d.textContent='✓';setTimeout(()=>{put('tasks',t[6],{...t.raw,status:'done',updatedAt:new Date().toISOString()});toast('Done. Nice work');go()},260)},true);
 setInterval(()=>{const c=document.getElementById('klClock');if(c)c.textContent=clock();if(klDay()!==NOW&&$('#modal').hidden)render()},15000);
