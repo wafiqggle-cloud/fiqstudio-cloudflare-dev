@@ -19,6 +19,8 @@
  *   pm_used_passes (nonce, expires_at)               prevents reuse of owner passes
  *
  * Secret (Cloudflare dashboard): TASK_HANDOFF_SECRET, the same value as in the Hub Worker.
+ * Optional secret HERMES_API_TOKEN (32+ random characters): lets the Hermes agent call the API with
+ * "Authorization: Bearer <token>" as a manager. Guide for the agent: public/hermes-api.md
  */
 
 const COLLECTIONS = new Set(["clients", "projects", "tasks"]);
@@ -98,6 +100,14 @@ async function currentUser(request, env) {
     return { id: row.user_id, role: u.role, name: u.name };
   }
   return { id: row.user_id, role: "owner", name: row.name };
+}
+
+// The Hermes agent signs in with the HERMES_API_TOKEN secret and acts as a manager (no staff admin).
+async function botUser(request, env) {
+  const m = (request.headers.get("Authorization") || "").match(/^Bearer ([A-Za-z0-9_.~+\/=-]{32,200})$/);
+  const secret = String(env.HERMES_API_TOKEN || "");
+  if (!m || secret.length < 32) return null;
+  return safeEqual(await sha256(m[1]), await sha256(secret)) ? { id: "hermes", role: "manager", name: "Hermes", bot: true } : null;
 }
 
 // ---------- Owner pass from the Hub ----------
@@ -291,9 +301,10 @@ export default {
       if (!env.DB) return json({ error: "Database is not connected" }, 503);
       await ensureTables(env);
       if (isAuth) return await auth(request, env, url, path);
-      const user = await currentUser(request, env);
+      const user = (await botUser(request, env)) || (await currentUser(request, env));
       if (!user) return json({ error: "Please sign in" }, 401);
-      if (request.method !== "GET" && !sameOrigin(request, url)) return json({ error: "Origin not allowed" }, 403);
+      // The origin check protects cookie sessions; a bearer token cannot be sent by another site.
+      if (request.method !== "GET" && !user.bot && !sameOrigin(request, url)) return json({ error: "Origin not allowed" }, 403);
       if (path === "/api/me" && request.method === "GET") return json({ user: { ...user, roleLabel: ROLE_LABEL[user.role] } });
       if (path === "/api/users" || path.startsWith("/api/users/") || path === "/api/me/password") return await users(request, env, url, path, user);
       if (path.startsWith("/api/docs/")) return await docs(request, env, url, path, user);
