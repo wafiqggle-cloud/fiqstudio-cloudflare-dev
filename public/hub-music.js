@@ -35,7 +35,7 @@
   .mp-hero.playing .mp-cover{transform:scale(1.03)}
   .mp-noart svg{width:42%;height:42%;fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .mp-meta{min-width:0}.mp-eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
-  .mp-title{font:800 28px/1.1 'Plus Jakarta Sans',Inter,sans-serif;margin:6px 0 4px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .mp-title{font:800 28px/1.1 'Fraunces',Georgia,serif;margin:6px 0 4px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .mp-sub{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mp-ctrls{display:flex;align-items:center;gap:10px;margin-top:16px}
   .mp-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12);cursor:pointer;transition:transform .26s cubic-bezier(.34,1.56,.64,1),background-color .15s}
@@ -51,7 +51,7 @@
   .mp-search svg{width:16px;height:16px;fill:none;stroke:var(--mp-mute);stroke-width:2}
   .mp-chip{padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;background:var(--mp-surf);border:1px solid var(--mp-line);color:var(--mp-ink);cursor:pointer;transition:transform .26s cubic-bezier(.34,1.56,.64,1),background-color .15s}.mp-heart{display:inline-flex;width:13px;height:13px;margin-right:5px;vertical-align:-2px}.mp-heart svg{width:100%;height:100%;fill:currentColor}
   .mp-chip:active{transform:scale(.94)}.mp-chip.on{background:var(--mp-acc);border-color:var(--mp-acc);color:#fff}
-  .mp-h{font:700 15px 'Plus Jakarta Sans',Inter,sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+  .mp-h{font:700 15px 'Fraunces',Georgia,serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
   .mp-h small{font:600 11px Inter,sans-serif;color:var(--mp-mute)}
   .mp-albums{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:none}.mp-albums::-webkit-scrollbar{display:none}
   .mp-album{flex:none;width:132px;scroll-snap-align:start;text-align:left;cursor:pointer}
