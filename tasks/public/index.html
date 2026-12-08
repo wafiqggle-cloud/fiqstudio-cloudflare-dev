@@ -130,6 +130,10 @@ a.tr:hover,button.tr:hover{background:var(--sub)}
 .thumb b{position:absolute;left:8%;right:8%;top:20%;height:36%;border-radius:2px;background:hsl(calc(10 + var(--h) * .12) 62% 48%)}
 .thumb s{position:absolute;left:8%;top:63%;width:58%;height:5%;border-radius:2px;background:var(--line2)}.thumb s+s{top:74%;width:38%}
 .thumb.lg{width:100%;height:auto;aspect-ratio:16/10;border-radius:10px}
+.thumb.img::before{display:none}.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.scr{margin:4px 0 24px}.scr-row{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;overscroll-behavior-x:contain;contain:inline-size}
+.scr-row img{height:280px;width:auto;flex:none;border-radius:10px;border:1px solid var(--line2);background:var(--surf)}
+@media (max-width:820px){.scr-row img{height:220px}}
 .pvw{display:grid;grid-template-columns:260px 1fr;gap:24px;margin:20px 0 4px;align-items:center}.pvk{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}.pvk dt{color:var(--mute);font-size:12px}.pvk dd{margin:0;font-weight:600;font-size:15px}
 
 /* Board */
@@ -466,7 +470,10 @@ const bar=p=>`<div class='bar ${p[3]>=100?'k':risk(p)?'w':''}'><i style='width:$
 const stat=p=>p[3]>=100?`<span class='st ok'><i></i>Launched</span>`:risk(p)?`<span class='st warn'><i></i>At risk</span>`:`<span class='st'><i></i>On track</span>`;
 const stg=p=>`<span class='stg'>${ST.map((s,i)=>`<i class='${i<p[2]||p[3]>=100?'d':i==p[2]?'c':''}'></i>`).join('')}<em>${p[3]>=100?'Launched':ST[p[2]]}</em></span>`;
 const trk=p=>`<div class='trk'>${ST.map((s,i)=>`<div class='${i<p[2]||p[3]>=100?'d':i==p[2]?'c':''}'><i></i>${s}</div>`).join('')}</div>`;
-const th=(p,c='')=>`<span class='thumb ${c}' style='--h:${PR.indexOf(p)*53%360}'><b></b><s></s><s></s></span>`;
+const shots=p=>((p.raw&&p.raw.shots)||[]).filter(u=>typeof u=='string'&&/^(\/work\/|https:\/\/)/.test(u));
+const th=(p,c='')=>{const u=shots(p)[0];return u?`<span class='thumb img ${c}'><img src='${esc(u)}' alt='' loading='lazy'></span>`:`<span class='thumb ${c}' style='--h:${PR.indexOf(p)*53%360}'><b></b><s></s><s></s></span>`};
+// Screens of the live site (desktop and phone), with a link to open it
+const scr=p=>{const sh=shots(p),u=p.raw&&p.raw.url,ok=typeof u=='string'&&/^https?:\/\//.test(u);if(!sh.length)return'';return`<div class='scr'>${sech('Screens',ok?`<a class='lnk' href='${esc(u)}' target='_blank' rel='noopener noreferrer'>Open site</a>`:'')}<div class='scr-row'>${sh.map((x,i)=>`<img src='${esc(x)}' alt='${p[0]} screen ${i+1}' loading='lazy'>`).join('')}</div>${p.raw.stack?`<p class='sub' style='margin-top:8px'>Built with ${esc(p.raw.stack)}</p>`:''}</div>`};
 const PRI=['High','Medium','Low'],pri=l=>`<span class='pri p${3-PRI.indexOf(l)}' title='${l} priority'><i></i><i></i><i></i></span>`;
 const pn=t=>PR[t[9]]?PR[t[9]][0]:'No project';
 const dueT=t=>late(t)?`<span class='late'>${NOW-t[4]}d overdue</span>`:`<span>${t[4]==NOW?'Today':fd(t[4])}</span>`;
@@ -585,7 +592,7 @@ clients:()=>{if(!CL.length)return head('Clients',SYNC,B('Add client','pri'))+emp
 ${sech('Projects',`<span class='sub'>${ps.length}</span>`)}${ps.length?`<div class='tbl'>${pth}${ps.map(p=>prow(p,0)).join('')}</div>`:`<p class='sub'>No projects yet. Create one from the Projects page.</p>`}</div></div>`},
 
 projects:()=>{if(!PR.length)return head('Projects',SYNC,B('New project','pri'))+empty('No projects yet','Create a project, pick its client, and track its stage and progress here.');const p=PR[S.p],c=CLx(p[1]),ms=['Brief signed off','Design approved','Build complete','Client sign-off'],dn_=ms.filter((m,i)=>p[2]>i||p[3]>=100).length;if(S.pv=='Timeline')return head('Projects',active.length+' in progress, '+done.length+' launched. '+SYNC,seg(['Details','Timeline'],S.pv)+B('New project','pri'))+timeline();return head('Projects',active.length+' in progress, '+done.length+' launched. '+SYNC,seg(['Details','Timeline'],S.pv)+B('New project','pri'))+`<div class='split'><div class='lst'>${PR.map((p,i)=>`<button class='li sel ${i==S.p?'on':''}' data-p='${i}'>${th(p)}<div class='grow'><div class='nm'>${p[0]}</div><div class='sub'>${CLx(p[1])[0]}</div><div class='pg' style='margin-top:6px'>${bar(p)}<b>${p[3]}%</b></div></div></button>`).join('')}</div>
-<div><div class='sh' style='align-items:flex-start'><div><h2 class='ser'>${p[0]}</h2><div class='sub'>${c[0]}, due ${fd(p[4])}</div></div><div class='acts'>${stat(p)}${B('Edit project','sm')}</div></div><div class='pvw'>${th(p,'lg')}<dl class='pvk'><div><dt>Client</dt><dd>${c[0]}</dd></div><div><dt>Deadline</dt><dd>${fd(p[4])}</dd></div><div><dt>Stage</dt><dd>${p[3]>=100?'Launched':ST[p[2]]}</dd></div><div><dt>Progress</dt><dd>${p[3]}%</dd></div></dl></div>${trk(p)}
+<div><div class='sh' style='align-items:flex-start'><div><h2 class='ser'>${p[0]}</h2><div class='sub'>${c[0]}, due ${fd(p[4])}</div></div><div class='acts'>${stat(p)}${B('Edit project','sm')}</div></div><div class='pvw'>${th(p,'lg')}<dl class='pvk'><div><dt>Client</dt><dd>${c[0]}</dd></div><div><dt>Deadline</dt><dd>${fd(p[4])}</dd></div><div><dt>Stage</dt><dd>${p[3]>=100?'Launched':ST[p[2]]}</dd></div><div><dt>Progress</dt><dd>${p[3]}%</dd></div></dl></div>${trk(p)}${scr(p)}
 <div class='ws2'><div>${sech('Milestones',`<span class='sub'>${dn_} of ${ms.length} complete</span>`)}${ms.map((m,i)=>{const d=p[2]>i||p[3]>=100;return`<div class='ms'><span class='cb ${d?'d':''}'>${d?'✓':''}</span><span>${m}</span><span class='sub'>${fd(Math.max(8,p[4]-(3-i)*7))}</span></div>`}).join('')}
 <div style='margin-top:20px'>${sech('Progress',`<b>${p[3]}%</b>`)}${bar(p)}</div></div>
 <div>${sech('Files',B('Upload','sm'))}${(FILES[S.p]||DEF).map(f=>`<div class='ms' style='grid-template-columns:44px 1fr'><span class='ft'>${f.split('.').pop()}</span><span>${f.slice(0,f.lastIndexOf('.'))}</span></div>`).join('')}

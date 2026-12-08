@@ -74,7 +74,7 @@ async function seedOwnWork(env) {
     .bind(collection, id, JSON.stringify({ ...doc, createdAt: now, updatedAt: now, createdBy: "Fiq", updatedBy: "Fiq" }), now);
   await env.DB.batch([
     add("clients", "own_fiqstudio", { name: "FiqStudio", industry: "Own work", contact: "Fiq", email: "", phone: "", website: "jomkod.wafiq-ggle.workers.dev" }),
-    add("projects", "own_jomkod", { name: "JomKod", clientId: "own_fiqstudio", stage: 4, progress: 100, due: now.slice(0, 10), url: "https://jomkod.wafiq-ggle.workers.dev/", stack: "Supabase + Cloudflare" })
+    add("projects", "own_jomkod", { name: "JomKod", clientId: "own_fiqstudio", stage: 4, progress: 100, due: now.slice(0, 10), url: "https://jomkod.wafiq-ggle.workers.dev/", stack: "Supabase + Cloudflare", shots: ["/work/jomkod-desk.webp", "/work/jomkod-phone.webp"] })
   ]);
 }
 
