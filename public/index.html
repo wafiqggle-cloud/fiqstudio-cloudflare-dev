@@ -1662,7 +1662,17 @@
       return merged;
     }
 
+    // Fiq's own work, added once to the website list. Deleting it later keeps it deleted (ownAdded remembers).
+    const OWN_SITES = [{ id: 'site_jomkod', name: 'JomKod', status: 'Active', url: 'https://jomkod.wafiq-ggle.workers.dev/', own: true, stack: 'Supabase + Cloudflare' }];
+    function addOwnSites() {
+      const done = Array.isArray(state.ownAdded) ? state.ownAdded : (state.ownAdded = []);
+      const fresh = OWN_SITES.filter(s => !done.includes(s.id));
+      fresh.forEach(s => { done.push(s.id); if (!state.websites.some(w => w.id === s.id || (w.url || '').includes(new URL(s.url).host))) state.websites.push({ ...s }); });
+      return fresh.length > 0;
+    }
+
     let state = loadState();
+    if (addOwnSites()) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     let activeView = 'hub';
     let toastTimer = null;
     let autoSyncTimer = null;
@@ -1785,6 +1795,7 @@
             }
             delete d.data.chat;
             state = d.data;
+            if (addOwnSites()) pushConfigToServer(true);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             renderAll();
             if (SERVER_PROXY && extractDriveFolderId(state.settings.googleDrive.folderId)) {
@@ -3143,10 +3154,11 @@
               ${healthBadge(hs)}
             </div>
             ${w.url ? `<a href="${escapeHtml(sanitizeUrl(w.url))}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[#B8431B] dark:text-orange-400 hover:underline block truncate mt-1 py-1">${escapeHtml(w.url.replace(/^https?:\/\//, ''))}</a>` : ''}
+            ${w.own ? `<p class="text-[11px] font-semibold text-[#57534E] dark:text-[#C7B8AC] mt-1">Own work${w.stack ? ' · ' + escapeHtml(w.stack) : ''}</p>` : ''}
             <p class="text-[11px] mt-2 ${hs.kind === 'down' ? 'text-red-700 dark:text-red-300 font-semibold' : hs.kind === 'slow' ? 'text-amber-700 dark:text-amber-300 font-semibold' : 'text-[#57534E] dark:text-[#C7B8AC]'}">${escapeHtml(hs.detail)}</p>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-white/50 dark:border-zinc-800 text-[11px]">
-            ${w.url ? `<a href="${escapeHtml(sanitizeUrl(w.url.replace(/\/$/, '') + '/admin.php'))}" target="_blank" rel="noopener noreferrer" class="hit font-semibold text-slate-700 dark:text-zinc-300 hover:text-orange-600">Admin Panel</a>` : '<span></span>'}
+            ${w.url && !w.own ? `<a href="${escapeHtml(sanitizeUrl(w.url.replace(/\/$/, '') + '/admin.php'))}" target="_blank" rel="noopener noreferrer" class="hit font-semibold text-slate-700 dark:text-zinc-300 hover:text-orange-600">Admin Panel</a>` : '<span></span>'}
             <div class="flex items-center gap-2.5">
               <button type="button" data-edit-ws="${escapeHtml(w.id)}" class="hit font-semibold text-slate-700 dark:text-zinc-300 hover:text-orange-600 cursor-pointer">Edit</button>
               ${state.websites.length > 1 ? `<button type="button" data-del-ws="${escapeHtml(w.id)}" class="hit font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer">Delete</button>` : ''}
