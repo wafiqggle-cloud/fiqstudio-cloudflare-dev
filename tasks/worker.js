@@ -61,7 +61,21 @@ async function ensureTables(env) {
     env.DB.prepare("DROP TABLE IF EXISTS pm_ai_settings"),
     env.DB.prepare("DROP TABLE IF EXISTS pm_ai_runs")
   ]);
+  await seedOwnWork(env).catch(() => {}); // never block the app over this
   tablesReady = true;
+}
+
+// Fiq's own work, added once. The '_seed' marker row (never listed by the app) keeps it from coming back if deleted.
+async function seedOwnWork(env) {
+  const now = new Date().toISOString();
+  const mark = await env.DB.prepare("INSERT OR IGNORE INTO pm_docs (collection, id, data, updated_at) VALUES ('_seed', 'jomkod', '{}', ?)").bind(now).run();
+  if (!mark.meta || !mark.meta.changes) return;
+  const add = (collection, id, doc) => env.DB.prepare("INSERT OR IGNORE INTO pm_docs (collection, id, data, updated_at) VALUES (?, ?, ?, ?)")
+    .bind(collection, id, JSON.stringify({ ...doc, createdAt: now, updatedAt: now, createdBy: "Fiq", updatedBy: "Fiq" }), now);
+  await env.DB.batch([
+    add("clients", "own_fiqstudio", { name: "FiqStudio", industry: "Own work", contact: "Fiq", email: "", phone: "", website: "jomkod.wafiq-ggle.workers.dev" }),
+    add("projects", "own_jomkod", { name: "JomKod", clientId: "own_fiqstudio", stage: 4, progress: 100, due: now.slice(0, 10), url: "https://jomkod.wafiq-ggle.workers.dev/", stack: "Supabase + Cloudflare", shots: ["/work/jomkod-desk.webp", "/work/jomkod-phone.webp"] })
+  ]);
 }
 
 // ---------- Passwords ----------
