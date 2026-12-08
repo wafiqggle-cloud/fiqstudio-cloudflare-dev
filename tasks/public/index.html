@@ -65,7 +65,7 @@ nav a.on{color:var(--ink);background:var(--accb);font-weight:600}nav a.on svg{co
 .me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px}
 .av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font:700 10px var(--sans);flex:none;color:var(--av-ink);background:var(--av0)}
 .mk{width:32px;height:32px;border-radius:8px;background:var(--accb);color:var(--acc-tx);display:grid;place-items:center;font:700 13px var(--sans);flex:none}.mk.lg{width:52px;height:52px;border-radius:12px;font:800 22px var(--disp)}
-main{padding:32px 40px 80px;max-width:1180px;min-width:0}
+main{padding:32px 40px 80px;max-width:1360px;min-width:0;width:100%;margin-inline:auto;box-sizing:border-box}
 .mbar,.tabs,.coltabs,.agenda,.hmx{display:none}
 
 /* Page header & controls */
@@ -133,7 +133,7 @@ a.tr:hover,button.tr:hover{background:var(--sub)}
 .pvw{display:grid;grid-template-columns:260px 1fr;gap:24px;margin:20px 0 4px;align-items:center}.pvk{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}.pvk dt{color:var(--mute);font-size:12px}.pvk dd{margin:0;font-weight:600;font-size:15px}
 
 /* Board */
-.board{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(176px,1fr));gap:14px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px}
 .col{background:var(--sub);border:1px solid var(--line);border-radius:12px;padding:0 10px 6px}
 .col>h3{display:flex;justify-content:space-between;align-items:center;font:700 13px var(--disp);padding:12px 2px;margin:0 0 6px;border-bottom:1px solid var(--line)}
 .col>h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c0);margin-right:8px;flex:none}
@@ -403,7 +403,7 @@ body[data-role="staff"] [data-act="New project"],body[data-role="staff"] [data-a
 @keyframes tmBulk{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 /* Project roadmap */
 .tl .sh{align-items:center}
-.tlx{overflow-x:auto;padding-bottom:6px}
+.tlx{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:6px}
 .tlgrid{position:relative;min-width:640px}
 .tlhead,.tlrow{display:grid;grid-template-columns:minmax(150px,220px) 1fr;align-items:center}
 .tlhead{height:30px;border-bottom:1px solid var(--line)}
