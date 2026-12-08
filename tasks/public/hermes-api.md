@@ -57,11 +57,12 @@ Check the token: `GET /api/me` returns `{"user":{"id":"hermes","name":"Hermes","
 ## Project
 
 ```json
-{ "name": "Website Kedai Kek Ana", "clientId": "c1", "stage": 2, "progress": 60, "due": "2026-12-20", "createdAt": "..." }
+{ "name": "Website Kedai Kek Ana", "clientId": "c1", "stage": 2, "progress": 60, "due": "2026-12-20", "url": "https://kedaikekana.my/", "createdAt": "..." }
 ```
 
 - `stage`: `0` Discovery, `1` Design, `2` Development, `3` Review, `4` Launched
 - `progress`: 0 to 100
+- `url`: the project's website (optional). The project page then shows a live preview of it on desktop and phone
 
 ## Client
 
