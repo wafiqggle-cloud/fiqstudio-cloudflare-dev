@@ -14,7 +14,7 @@ main{max-width:860px;margin:0 auto;padding:20px 14px 40px}
 h1{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0 0 6px}
 h1 em{color:var(--acc);font-style:normal}
 .sub{color:var(--mut);margin:0 0 16px}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:12px;background:#2a1d17;cursor:pointer;touch-action:manipulation}
+canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#2a1d17;cursor:pointer;touch-action:manipulation}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
 .panel h2{margin:0;font-size:17px}
 .panel .st{color:var(--acc);font-size:13px;margin:2px 0 8px}
@@ -31,101 +31,147 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <main>
 <h1>Syarikat sendiri. <em>Staf semua AI.</em></h1>
 <p class="sub">Tekan seorang staf (atau namanya di bawah) untuk tengok tugasnya dan copy prompt.</p>
-<canvas id="c" width="640" height="384" aria-label="Pejabat maya dengan 7 staf AI"></canvas>
+<canvas id="c" width="800" height="540" aria-label="Pejabat maya dengan 7 staf AI"></canvas>
 <div class="roster" id="roster"></div>
 <section class="panel" id="panel" aria-live="polite"></section>
 </main>
 <script>
 // Prompt ringkas; tukar bahagian [..] sebelum guna.
+const cv=document.getElementById('c');
+// ---- Isometrik: 1 unit grid = 64x32 px, 1 unit tinggi = 28 px ----
+const GW=12,OX=400,OY=140,Z=28,LANE_Y=7.4;
+const SC=2;cv.width=800*SC;cv.height=540*SC;
+const g=cv.getContext('2d');g.scale(SC,SC);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P=(x,y,z=0)=>[OX+(x-y)*32,OY+(x+y)*16-z*Z];
+function poly(pts,fill,stroke){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}}
+// kotak isometrik: zb=tinggi bawah, zt=tinggi atas; c=[atas,muka kiri(gy+d),muka kanan(gx+w)]
+function box(x,y,w,d,zb,zt,c){
+  poly([P(x,y+d,zt),P(x+w,y+d,zt),P(x+w,y+d,zb),P(x,y+d,zb)],c[1]);
+  poly([P(x+w,y,zt),P(x+w,y+d,zt),P(x+w,y+d,zb),P(x+w,y,zb)],c[2]);
+  poly([P(x,y,zt),P(x+w,y,zt),P(x+w,y+d,zt),P(x,y+d,zt)],c[0]);
+}
+const WOOD=['#c08a52','#8f5f35','#70491f'],DARK=['#39414f','#262c36','#1c2128'];
 const STAFF=[
-{n:"Aina",r:"Penulis Listing",hair:"#3b2416",body:"#d9593d",desk:[1,3],say:"Tengah tulis listing",
+{n:"Aina",r:"Penulis Listing",hair:"#3b2416",body:"#d9593d",hijab:1,desk:[1,2],lane:3.5,say:"Tengah tulis listing",
  d:"Tukar maklumat mentah jadi listing yang menjual.",
  p:"Tulis listing hartanah Malaysia untuk [jenis & lokasi], harga RM[..]. Kelebihan: [..]. Kekurangan yang perlu jujur disebut: [..]. Beri tajuk maksimum 60 aksara, 3 perenggan pendek, 5 ciri utama dan ajakan bertindak. Jangan reka fakta."},
-{n:"Daniel",r:"Follow Up Lead",hair:"#1d1d1d",body:"#3d7dd9",desk:[5,3],say:"Tengah follow up lead",
+{n:"Daniel",r:"Follow Up Lead",hair:"#1d1d1d",body:"#3d7dd9",desk:[4,2],lane:3.5,say:"Tengah follow up lead",
  d:"Mesej WhatsApp yang tak terasa memaksa.",
  p:"Tulis 3 mesej WhatsApp follow up untuk lead [nama] yang berminat dengan [unit], bajet RM[..], status [senyap/minta fikir dulu]. Maksimum 3 ayat setiap satu, santai, sebut satu perkara spesifik tentang unit, tutup dengan satu soalan mudah. Tiada tekanan palsu."},
-{n:"Sarah",r:"Jadual Viewing",hair:"#6b3a1e",body:"#58b368",desk:[9,3],say:"Tengah susun jadual",
+{n:"Sarah",r:"Jadual Viewing",hair:"#6b3a1e",body:"#58b368",desk:[7,2],lane:6.5,say:"Tengah susun jadual",
  d:"Susun slot viewing yang tak bertembung.",
  p:"Susun jadual viewing untuk [tarikh]. Pelanggan & unit: [nama - unit - lokasi - masa boleh]. Setiap viewing [30] minit, masa perjalanan [..] minit. Beri jadual, susunan lokasi paling jimat, mesej pengesahan WhatsApp dan senarai barang untuk dibawa. Tandakan pertembungan."},
-{n:"Hakim",r:"Banding Unit",hair:"#2a2a2a",body:"#8e5bd0",desk:[1,6],say:"Tengah banding unit",
+{n:"Hakim",r:"Banding Unit",hair:"#2a2a2a",body:"#8e5bd0",desk:[1,5],lane:3.5,say:"Tengah banding unit",
  d:"Jadual perbandingan untuk pembeli yang keliru.",
  p:"Bandingkan unit A [..], B [..], C [..] untuk pembeli dengan keutamaan [..], bajet RM[..]. Beri jadual (harga per kaki persegi, yuran bulanan, kos sebenar, kelebihan, risiko), cadangan 1 unit dan apa yang perlu disahkan dahulu."},
-{n:"Amirul",r:"Kira Loan",hair:"#222",body:"#e0a33a",desk:[5,6],say:"Tengah kira loan",
+{n:"Amirul",r:"Kira Loan",hair:"#222",body:"#e0a33a",desk:[4,5],lane:3.5,say:"Tengah kira loan",
  d:"Anggaran ansuran dan kelayakan awal.",
  p:"Kira anggaran pembiayaan rumah Malaysia: harga RM[..], margin [90]%, tempoh [35] tahun, kadar [4.5]% (andaian), pendapatan RM[..], komitmen RM[..]. Tunjuk deposit, pinjaman, ansuran, DSR dan perbandingan 30 vs 35 tahun. Nyatakan ini anggaran sahaja."},
-{n:"Zara",r:"Semak Sewa",hair:"#111",body:"#d95b9a",desk:[9,6],say:"Tengah semak perjanjian",
+{n:"Zara",r:"Semak Sewa",hair:"#111",body:"#d95b9a",hijab:1,desk:[7,5],lane:6.5,say:"Tengah semak perjanjian",
  d:"Tandakan klausa yang patut ditanya.",
  p:"Semak perjanjian sewa rumah Malaysia ini dalam bahasa mudah: [tampal teks]. Periksa tempoh, deposit, baik pulih, penamatan awal, klausa tidak seimbang dan perkara yang tiada. Senarai OK / Perlu tanya / Berisiko dengan sebab. Akhiri dengan nasihat semak peguam."},
-{n:"Fiq",r:"Chief of Staff",hair:"#5a3a1a",body:"#2f3a4a",desk:[13,3],say:"Tengah semak semua tugas",
+{n:"Fiq",r:"Chief of Staff",hair:"#5a3a1a",body:"#2f3a4a",desk:[9.5,2],w:2.4,lane:9.25,say:"Tengah semak semua tugas",
  d:"Pecahkan satu matlamat kepada tugas untuk 6 staf lain.",
  p:"Kamu ketua pasukan AI ejen hartanah. Matlamat saya minggu ini: [..]. Pecahkan kepada tugas untuk Penulis Listing, Follow Up Lead, Jadual Viewing, Banding Unit, Kira Loan dan Semak Sewa. Beri senarai tugas, urutan dan input yang saya perlu sediakan."}
 ];
-const T=32,W=20,H=12,SPOTS={meet:[[15,8],[16,8],[17,8],[15,10],[16,10],[17,10]],cooler:[[18,2],[18,3]],sofa:[[11,10],[12,10]]};
-const cv=document.getElementById('c'),g=cv.getContext('2d');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
-STAFF.forEach((s,i)=>{s.x=s.desk[0]*T+8;s.y=(s.desk[1]+1)*T;s.tx=s.x;s.ty=s.y;s.at='desk';s.next=2+i*1.3;s.facing=1});
+// tempat selain meja: [gx,gy]
+const SPOTS={meet:[[7.8,9],[7.8,10],[9,7.9],[10,7.9],[11.2,9],[11.2,10]],cooler:[[1.5,7.4],[1.5,8.0]],sofa:[[2.1,9.4],[2.1,10.6]]};
+const seatOf=s=>[s.desk[0]+(s.w||2)/2,s.desk[1]+1.5];
+STAFF.forEach(s=>{[s.x,s.y]=seatOf(s);s.path=[];s.at='desk';s.next=2+Math.random()*4;s.tk=null});
 
-function drawRoom(){
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)rect(x*T,y*T,T,T,(x+y)%2?'#3a2a21':'#34251d');
-  rect(0,0,W*T,T,'#5b3a2b');rect(0,T-4,W*T,4,'#2b1b14');
-  rect(14*T,7*T,6*T,5*T,'#2c3a34');            // meeting room floor
-  for(let x=14*T;x<W*T;x+=T)rect(x,7*T,T,3,'#8a6a4f');
-  rect(14*T,7*T,3,5*T,'#8a6a4f');
-  rect(15*T+8,8*T+8,3*T-16,2*T-16,'#8a5a38');rect(15*T+8,8*T+8,3*T-16,4,'#a87448'); // table
-  rect(4*T,0,T*2,T-6,'#7fc0e8');rect(10*T,0,T*2,T-6,'#7fc0e8');rect(16*T,0,T*2,T-6,'#7fc0e8'); // windows
-  rect(18*T+6,2*T,20,34,'#cfe3ec');rect(18*T+10,2*T+4,12,10,'#6fb4d8');   // cooler
-  rect(11*T,10*T+4,2*T,T-4,'#a33a2f');rect(11*T,10*T-6,2*T,12,'#c4493b'); // sofa
-  rect(8*T+6,10*T,20,24,'#2f7d3e');rect(8*T+12,10*T+18,8,10,'#6b4a2f');  // plant
+function drawFloor(){
+  const H=3.6;
+  // dinding belakang
+  poly([P(0,0,H),P(GW,0,H),P(GW,0,0),P(0,0,0)],'#d8c6ae');
+  poly([P(0,0,H),P(0,GW,H),P(0,GW,0),P(0,0,0)],'#bfab94');
+  poly([P(0,0,.35),P(GW,0,.35),P(GW,0,0),P(0,0,0)],'#a98d70');
+  poly([P(0,0,.35),P(0,GW,.35),P(0,GW,0),P(0,0,0)],'#8f7558');
+  for(const a of [1,5,9]){poly([P(a,0,3),P(a+2,0,3),P(a+2,0,1.3),P(a,0,1.3)],'#8fd0ee','#f3eadf');
+    poly([P(a+.1,0,2.2),P(a+.7,0,2.2),P(a+.7,0,1.3),P(a+.1,0,1.3)],'#6aa9c9');poly([P(a+1.1,0,2.6),P(a+1.7,0,2.6),P(a+1.7,0,1.3),P(a+1.1,0,1.3)],'#6aa9c9')}
+  for(const a of [1.5,5.5,9]){poly([P(0,a,3),P(0,a+2,3),P(0,a+2,1.3),P(0,a,1.3)],'#8fd0ee','#f3eadf')}
+  // papan putih di dinding kanan-belakang
+  poly([P(4,0,2.9),P(5,0,2.9),P(5,0,1.6),P(4,0,1.6)],'#f4f1ea','#7a6a58');
+  // lantai
+  for(let x=0;x<GW;x++)for(let y=0;y<GW;y++){
+    const meet=x>=7&&y>=7;
+    poly([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],meet?((x+y)%2?'#3f5a6e':'#38526a'):((x+y)%2?'#caa070':'#c19662'));
+  }
+  poly([P(0,GW,0),P(GW,GW,0),P(GW,GW,-.35),P(0,GW,-.35)],'#6b4a2f');
+  poly([P(GW,0,0),P(GW,GW,0),P(GW,GW,-.35),P(GW,0,-.35)],'#4d331f');
+  // dinding kaca bilik mesyuarat
+  poly([P(7,7,1.4),P(GW,7,1.4),P(GW,7,0),P(7,7,0)],'rgba(180,225,245,.28)','rgba(255,255,255,.55)');
+  poly([P(7,7,1.4),P(7,GW,1.4),P(7,GW,0),P(7,7,0)],'rgba(180,225,245,.22)','rgba(255,255,255,.45)');
 }
-function drawDesk(s){
-  const dx=s.desk[0]*T-4,dy=s.desk[1]*T+8;
-  rect(dx,dy,T*2+8,T,'#8a5a38');rect(dx,dy,T*2+8,4,'#a87448');
-  rect(dx+14,dy-18,28,18,'#1b2430');rect(dx+16,dy-16,24,13,s.at==='desk'?'#5fd3a0':'#2d4a4f');rect(dx+26,dy-2,4,4,'#555');
+function deskGroup(s){
+  const [dx,dy]=s.desk,w=s.w||2,on=s.at==='desk'&&!s.path.length;
+  box(dx,dy,w,1,0,.55,WOOD);
+  box(dx+w/2-.45,dy+.55,.9,.3,.55,.6,['#ddd','#bbb','#999']);                       // papan kekunci
+  box(dx+w/2-.15,dy+.25,.3,.15,.55,.7,DARK);                                          // kaki monitor
+  box(dx+w/2-.5,dy+.2,1,.1,.7,1.3,[DARK[0],on?'#58e0b0':'#2c4a4c',DARK[2]]);         // monitor
+  const [cx,cy]=[dx+w/2,dy+1.0];box(cx-.28,cy+.15,.56,.5,0,.4,['#2b323d','#1c2128','#14181d']);  // kerusi
+}
+function deco(){
+  const L=[];
+  STAFF.forEach(s=>L.push({d:s.desk[0]+(s.w||2)/2+s.desk[1]+.5,f:()=>deskGroup(s)}));
+  L.push({d:19,f:()=>{box(8.5,8.5,2,2,0,.6,['#d9b27a','#a97d48','#8b6236'])}});                   // meja mesyuarat
+  L.push({d:5.1,f:()=>{box(.3,7,.7,.7,0,1.1,['#e6eef2','#b9ccd6','#9ab3c0']);box(.4,7.1,.5,.5,1.1,1.4,['#7ec3ea','#5fa8d3','#4a90bb'])}});  // water cooler
+  L.push({d:10.2,f:()=>{box(.4,8.6,1,3,0,.45,['#d85a49','#a33a2f','#8c2f26']);box(.4,8.6,.35,3,.45,1,['#c4493b','#a33a2f','#8c2f26'])}}); // sofa
+  for(const [x,y] of [[.3,.4],[10.9,6.2],[6.2,10.8]])L.push({d:x+y+.35,f:()=>{box(x,y,.5,.5,0,.4,['#a7693f','#8b5a3a','#6b4429']);box(x-.12,y-.12,.74,.74,.4,1.25,['#4fb05c','#3a9648','#2d7b3a'])}});
+  return L;
 }
 function drawPerson(s,t){
-  const walking=s.x!==s.tx||s.y!==s.ty,bob=walking?Math.round(Math.sin(t*14)):0;
-  const x=Math.round(s.x),y=Math.round(s.y)-26+bob;
-  rect(x+2,y+27,16,3,'rgba(0,0,0,.3)');
-  rect(x+4,y+20,4,7,'#222');rect(x+11,y+20,4,7,'#222');          // legs
-  rect(x+2,y+10,16,11,s.body);                                    // body
-  rect(x,y+11,3,8,s.body);rect(x+17,y+11,3,8,s.body);             // arms
-  rect(x+4,y+1,12,10,'#f1c8a0');                                  // head
-  rect(x+3,y-1,14,5,s.hair);rect(x+3,y+3,2,5,s.hair);rect(x+15,y+3,2,5,s.hair); // hair
-  rect(x+7,y+6,2,2,'#222');rect(x+12,y+6,2,2,'#222');             // eyes
+  const [x,y0]=P(s.x,s.y),moving=s.path.length>0;
+  const seated=!moving&&(s.at==='desk'||s.at==='meet'||s.at==='sofa');
+  const y=y0+(seated?8:0)+(moving&&!reduce?Math.round(Math.sin(t*14))*1.5:0),S=2;
+  const r=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x+a*S),Math.round(y+b*S),w*S,h*S)};
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y0+1,12,5,0,0,7);g.fill();
+  if(!seated){r(-3,-5,2,5,'#222');r(1,-5,2,5,'#222')}
+  r(-4,-11,8,6,s.body);r(-5,-10,1,5,s.body);r(4,-10,1,5,s.body);r(-5,-5,1,1,'#f1c8a0');r(4,-5,1,1,'#f1c8a0');
+  if(s.hijab){r(-4,-18,8,9,s.body);r(-2,-16,4,4,'#f1c8a0')}
+  else{r(-3,-17,6,6,'#f1c8a0');r(-4,-18,8,3,s.hair);r(-4,-16,1,3,s.hair);r(3,-16,1,3,s.hair)}
+  r(-2,-14,1,1,'#222');r(1,-14,1,1,'#222');
 }
 function bubble(s){
+  if(s.path.length)return;
   const txt=s.at==='desk'?s.say:s.at==='meet'?'Dalam mesyuarat':s.at==='cooler'?'Ambil air':'Rehat sekejap';
-  if(s.x!==s.tx||s.y!==s.ty)return;
-  g.font='bold 10px system-ui';const w=g.measureText(txt).width+10;
-  let bx=Math.min(Math.max(s.x+10-w/2,2),W*T-w-2),by=s.y-52;
-  rect(bx,by,w,16,'#f5ece4');rect(s.x+8,by+16,4,4,'#f5ece4');
-  g.fillStyle='#2b1b14';g.fillText(txt,bx+5,by+12);
+  const [x,y]=P(s.x,s.y);g.font='bold 12px system-ui,sans-serif';
+  const w=g.measureText(txt).width+24,bx=Math.min(Math.max(x-w/2,4),796-w),by=y-62;
+  g.fillStyle='#fff';g.beginPath();(g.roundRect||g.rect).call(g,bx,by,w,20,6);g.fill();
+  poly([[x-4,by+20],[x+4,by+20],[x,by+26]],'#fff');
+  g.fillStyle=s.at==='desk'?'#2fbf71':'#e0a33a';g.beginPath();g.arc(bx+10,by+10,4,0,7);g.fill();
+  g.fillStyle='#2b1b14';g.fillText(txt,bx+19,by+14.5);
+}
+// jalan: ikut koridor y=7.4 supaya tak lalu atas meja
+function route(s,k,spot){
+  const out=s.at==='desk'?[[s.lane,seatOf(s)[1]],[s.lane,LANE_Y]]:[[s.x,LANE_Y]];
+  const tgt=k==='desk'?seatOf(s):spot,inn=k==='desk'?[[s.lane,LANE_Y],[s.lane,tgt[1]],tgt]:[[tgt[0],LANE_Y],tgt];
+  return [...out,...inn];
 }
 function pickTarget(s){
   const r=Math.random(),taken=new Set(STAFF.map(o=>o.tk).filter(Boolean));
-  let k='desk',p=[s.desk[0]*T+8,(s.desk[1]+1)*T];
+  let k='desk',spot=null;
   if(r>.45){
     k=r>.8?'meet':r>.65?'cooler':'sofa';
     const free=SPOTS[k].filter(q=>!taken.has(q.join()));
-    if(free.length){const q=free[Math.floor(Math.random()*free.length)];s.tk=q.join();p=[q[0]*T+6,q[1]*T+T-2];}
-    else k='desk';
+    if(free.length){spot=free[Math.floor(Math.random()*free.length)];s.tk=spot.join()}else k='desk';
   }
   if(k==='desk')s.tk=null;
-  s.at=k;s.tx=p[0];s.ty=p[1];
+  s.path=route(s,k,spot);s.at=k;
 }
 let last=0,sel=0;
 function frame(ms){
   const t=ms/1000,dt=Math.min(t-last,.1);last=t;
   STAFF.forEach(s=>{
-    s.next-=dt;if(s.next<=0&&!reduce){pickTarget(s);s.next=5+Math.random()*7}
-    const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);
-    if(d>1){const v=Math.min(d,56*dt);s.x+=dx/d*v;s.y+=dy/d*v}else{s.x=s.tx;s.y=s.ty}
+    if(!s.path.length){s.next-=dt;if(s.next<=0&&!reduce){pickTarget(s);s.next=5+Math.random()*7}}
+    else{const [tx,ty]=s.path[0],dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy),v=2.2*dt;
+      if(d<=v){s.x=tx;s.y=ty;s.path.shift()}else{s.x+=dx/d*v;s.y+=dy/d*v}}
   });
-  drawRoom();STAFF.forEach(drawDesk);
-  [...STAFF].sort((a,b)=>a.y-b.y).forEach(s=>drawPerson(s,t));
+  g.clearRect(0,0,800,540);drawFloor();
+  const L=deco();STAFF.forEach(s=>L.push({d:s.x+s.y+(s.at==='desk'&&!s.path.length?.3:0),f:()=>drawPerson(s,t)}));
+  L.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
+  const c=STAFF[sel],[sx,sy]=P(c.x,c.y);g.strokeStyle='#f0b94d';g.lineWidth=2;g.beginPath();g.ellipse(sx,sy+1,15,7,0,0,7);g.stroke();
   STAFF.forEach(bubble);
-  const s=STAFF[sel];g.strokeStyle='#f0b94d';g.lineWidth=2;g.strokeRect(Math.round(s.x)-3,Math.round(s.y)-30,26,34);
   requestAnimationFrame(frame);
 }
 const panel=document.getElementById('panel'),roster=document.getElementById('roster');
@@ -146,10 +192,10 @@ function show(i){
 }
 STAFF.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n+' · '+s.r;b.onclick=()=>show(i);roster.append(b)});
 cv.addEventListener('click',e=>{
-  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*540/r.height;
   let best=-1,bd=1e9;
-  STAFF.forEach((s,i)=>{const d=Math.hypot(x-(s.x+10),y-(s.y-12));if(d<bd){bd=d;best=i}});
-  if(bd<30)show(best);
+  STAFF.forEach((s,i)=>{const [px,py]=P(s.x,s.y),d=Math.hypot(x-px,y-(py-16));if(d<bd){bd=d;best=i}});
+  if(bd<34)show(best);
 });
 show(0);requestAnimationFrame(frame);
 </script>
